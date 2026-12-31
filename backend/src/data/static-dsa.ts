@@ -1,0 +1,96 @@
+import type { DSATopic } from '../types/shared.types';
+
+export const STATIC_DSA_TOPICS: DSATopic[] = [
+  {
+    id: 'dsa-001', slug: 'arrays', name: 'Arrays', difficulty: 'beginner', displayOrder: 1,
+    description: 'The most fundamental data structure. Arrays store elements in contiguous memory.',
+    whyItMatters: 'The building block of almost all other data structures.',
+    interviewRelevance: 'The most common topic in coding interviews.',
+    typicalProblems: ['Two Sum', 'Best Time to Buy and Sell Stock', 'Contains Duplicate', 'Maximum Subarray'],
+    prerequisites: [],
+  },
+  {
+    id: 'dsa-002', slug: 'strings', name: 'Strings', difficulty: 'beginner', displayOrder: 2,
+    description: 'Sequences of characters — essentially arrays of chars with additional operations.',
+    whyItMatters: 'String processing is ubiquitous in software: parsing, APIs, validation.',
+    interviewRelevance: 'Very common in interviews — palindromes, anagrams, pattern matching.',
+    typicalProblems: ['Valid Anagram', 'Valid Palindrome', 'Longest Substring Without Repeating Characters'],
+    prerequisites: [{ id: 'dsa-001', slug: 'arrays', name: 'Arrays', displayOrder: 1 }],
+  },
+  {
+    id: 'dsa-003', slug: 'hash-maps', name: 'Hash Maps', difficulty: 'beginner', displayOrder: 3,
+    description: 'Provide O(1) average-time lookup, insertion, and deletion.',
+    whyItMatters: 'The most powerful optimization tool. Converts O(n²) nested-loop solutions to O(n).',
+    interviewRelevance: 'Extremely common. A huge percentage of Easy and Medium problems use hash maps.',
+    typicalProblems: ['Two Sum', 'Group Anagrams', 'Top K Frequent Elements', 'Valid Sudoku'],
+    prerequisites: [{ id: 'dsa-001', slug: 'arrays', name: 'Arrays', displayOrder: 1 }],
+  },
+  {
+    id: 'dsa-004', slug: 'two-pointers', name: 'Two Pointers', difficulty: 'beginner', displayOrder: 4,
+    description: 'Two indices move through an array to solve problems in O(n) instead of O(n²).',
+    whyItMatters: 'A thinking pattern that makes a whole class of sorted-array problems easy.',
+    interviewRelevance: 'Common in interviews. A clean two-pointer solution impresses interviewers.',
+    typicalProblems: ['Valid Palindrome', 'Two Sum II', 'Container With Most Water', '3Sum'],
+    prerequisites: [
+      { id: 'dsa-001', slug: 'arrays', name: 'Arrays', displayOrder: 1 },
+      { id: 'dsa-002', slug: 'strings', name: 'Strings', displayOrder: 2 },
+    ],
+  },
+  {
+    id: 'dsa-005', slug: 'sliding-window', name: 'Sliding Window', difficulty: 'intermediate', displayOrder: 5,
+    description: 'Efficiently solve subarray/substring problems by maintaining a window that slides.',
+    whyItMatters: 'Converts O(n²) substring problems to O(n). Signals algorithmic maturity.',
+    interviewRelevance: 'Appears frequently in Medium problems.',
+    typicalProblems: ['Longest Substring Without Repeating Characters', 'Minimum Window Substring', 'Permutation in String'],
+    prerequisites: [
+      { id: 'dsa-001', slug: 'arrays', name: 'Arrays', displayOrder: 1 },
+      { id: 'dsa-004', slug: 'two-pointers', name: 'Two Pointers', displayOrder: 4 },
+    ],
+  },
+  {
+    id: 'dsa-006', slug: 'linked-lists', name: 'Linked Lists', difficulty: 'intermediate', displayOrder: 6,
+    description: 'Node-based structures where each element points to the next.',
+    whyItMatters: 'Teaches pointer manipulation and recursion. Foundation for trees and graphs.',
+    interviewRelevance: 'Classic interview topic. Fast/slow pointer (Floyd\'s algorithm) is a must-know.',
+    typicalProblems: ['Reverse a Linked List', 'Merge Two Sorted Lists', 'Linked List Cycle', 'Remove N-th Node From End'],
+    prerequisites: [{ id: 'dsa-001', slug: 'arrays', name: 'Arrays', displayOrder: 1 }],
+  },
+  {
+    id: 'dsa-007', slug: 'stacks-queues', name: 'Stacks & Queues', difficulty: 'intermediate', displayOrder: 7,
+    description: 'Stacks (LIFO) and queues (FIFO) — fundamental abstractions used in parsing and traversal.',
+    whyItMatters: 'The call stack is a stack. Task scheduling uses queues. Building blocks for graph traversal.',
+    interviewRelevance: 'Stacks appear in many Medium problems: valid parentheses, monotonic stacks.',
+    typicalProblems: ['Valid Parentheses', 'Min Stack', 'Daily Temperatures', 'Evaluate Reverse Polish Notation'],
+    prerequisites: [
+      { id: 'dsa-001', slug: 'arrays', name: 'Arrays', displayOrder: 1 },
+      { id: 'dsa-006', slug: 'linked-lists', name: 'Linked Lists', displayOrder: 6 },
+    ],
+  },
+  {
+    id: 'dsa-008', slug: 'trees', name: 'Trees', difficulty: 'intermediate', displayOrder: 8,
+    description: 'Hierarchical data structures used in databases, file systems, compilers, and search.',
+    whyItMatters: 'Fundamental to databases, OS, and search algorithms. Understanding trees unlocks graphs.',
+    interviewRelevance: 'One of the most common interview topics. BFS, DFS, BST operations are all expected.',
+    typicalProblems: ['Invert a Binary Tree', 'Binary Tree Level Order Traversal', 'Validate BST', 'Lowest Common Ancestor'],
+    prerequisites: [
+      { id: 'dsa-006', slug: 'linked-lists', name: 'Linked Lists', displayOrder: 6 },
+      { id: 'dsa-007', slug: 'stacks-queues', name: 'Stacks & Queues', displayOrder: 7 },
+    ],
+  },
+  {
+    id: 'dsa-009', slug: 'graphs', name: 'Graphs', difficulty: 'advanced', displayOrder: 9,
+    description: 'Model relationships between entities: social networks, maps, dependencies.',
+    whyItMatters: 'Google Maps, social networks, compilers, recommendation systems all use graph algorithms.',
+    interviewRelevance: 'Major interview topic, especially for senior roles. BFS, DFS, topological sort are testable.',
+    typicalProblems: ['Number of Islands', 'Clone Graph', 'Course Schedule', 'Pacific Atlantic Water Flow'],
+    prerequisites: [{ id: 'dsa-008', slug: 'trees', name: 'Trees', displayOrder: 8 }],
+  },
+  {
+    id: 'dsa-010', slug: 'dynamic-programming', name: 'Dynamic Programming', difficulty: 'advanced', displayOrder: 10,
+    description: 'Solves problems by breaking them into overlapping subproblems and caching results.',
+    whyItMatters: 'Mastering DP proves you can tackle complex, multi-step problems systematically.',
+    interviewRelevance: 'The hardest and most respected category. Common at top-tier companies.',
+    typicalProblems: ['Climbing Stairs', 'House Robber', 'Coin Change', 'Longest Common Subsequence', 'Edit Distance'],
+    prerequisites: [{ id: 'dsa-009', slug: 'graphs', name: 'Graphs', displayOrder: 9 }],
+  },
+];
