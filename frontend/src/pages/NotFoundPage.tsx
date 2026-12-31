@@ -16,9 +16,9 @@ export default function NotFoundPage() {
       <Link
         to="/"
         className="font-bold text-xl text-brand-600 tracking-tight mb-12"
-        aria-label="UNLOST — Home"
+        aria-label="DevPath — Home"
       >
-        UNLOST
+        DevPath
       </Link>
 
       {/* Illustration number */}

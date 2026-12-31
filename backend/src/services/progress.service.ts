@@ -2,7 +2,7 @@
  * Progress service — PostgreSQL-backed per authenticated user.
  *
  * All operations require an authenticated userId and validate entity slugs
- * against the UNLOST curriculum definitions.
+ * against the DevPath curriculum definitions.
  */
 
 import { NotFoundError } from '../middleware/error.middleware';

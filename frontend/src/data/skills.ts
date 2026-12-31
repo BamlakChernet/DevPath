@@ -1,5 +1,5 @@
 /**
- * Core skills tracked in UNLOST.
+ * Core skills tracked in DevPath.
  * These connect courses to careers and represent practical competencies.
  */
 

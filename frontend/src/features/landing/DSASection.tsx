@@ -71,7 +71,7 @@ export function DSASection() {
             </div>
 
             <p className="text-sm font-semibold text-foreground mb-3">
-              UNLOST guides you through:
+              DevPath guides you through:
             </p>
             <ul className="space-y-2 mb-8">
               {GUIDANCE_ITEMS.map((item) => (

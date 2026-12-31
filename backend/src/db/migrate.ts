@@ -49,7 +49,7 @@ export async function runMigrations(): Promise<string[]> {
         await client.query('INSERT INTO schema_migrations (filename) VALUES ($1)', [file]);
         await client.query('COMMIT');
         appliedNow.push(file);
-        console.log(`[UNLOST DB] Applied migration: ${file}`);
+        console.log(`[DEVPATH DB] Applied migration: ${file}`);
       } catch (err) {
         await client.query('ROLLBACK');
         throw err;
@@ -58,7 +58,7 @@ export async function runMigrations(): Promise<string[]> {
   });
 
   if (appliedNow.length === 0) {
-    console.log('[UNLOST DB] All migrations are already up to date.');
+    console.log('[DEVPATH DB] All migrations are already up to date.');
   }
 
   return appliedNow;
@@ -70,7 +70,7 @@ if (require.main === module) {
       await closePool();
     })
     .catch(async (err) => {
-      console.error('[UNLOST DB] Migration failed:', err);
+      console.error('[DEVPATH DB] Migration failed:', err);
       await closePool();
       process.exit(1);
     });

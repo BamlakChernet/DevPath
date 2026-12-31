@@ -62,7 +62,7 @@ export default function LoginPage() {
             <LogIn className="h-5 w-5" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Sign in to UNLOST
+            Sign in to DevPath
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Access your saved courses, DSA progress, and dashboard across devices.
@@ -73,7 +73,7 @@ export default function LoginPage() {
           <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-3 text-xs text-blue-800">
             <Info className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
             <span>
-              UNLOST is currently running in <strong>static demo mode</strong> (progress is saved locally in your browser). Set <code className="font-mono">VITE_USE_STATIC_DATA=false</code> with the backend running to use accounts.
+              DevPath is currently running in <strong>static demo mode</strong> (progress is saved locally in your browser). Set <code className="font-mono">VITE_USE_STATIC_DATA=false</code> with the backend running to use accounts.
             </span>
           </div>
         )}
@@ -137,7 +137,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          New to UNLOST?{' '}
+          New to DevPath?{' '}
           <Link to="/register" className="font-medium text-brand-600 hover:text-brand-700 hover:underline">
             Create an account
           </Link>

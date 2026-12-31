@@ -32,9 +32,9 @@ export function PublicHeader() {
           <Link
             to="/"
             className="font-bold text-lg tracking-tight text-brand-600 hover:text-brand-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-            aria-label="UNLOST — Home"
+            aria-label="DevPath — Home"
           >
-            UNLOST
+            DevPath
           </Link>
 
           {/* Desktop nav */}

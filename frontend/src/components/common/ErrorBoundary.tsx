@@ -23,7 +23,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     if (import.meta.env.DEV) {
-      console.error('[UNLOST ErrorBoundary]', error, info);
+      console.error('[DevPath ErrorBoundary]', error, info);
     }
   }
 

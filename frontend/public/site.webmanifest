@@ -1,6 +1,6 @@
 {
-  "name": "UNLOST — Find Your Way Through Software Engineering",
-  "short_name": "UNLOST",
+  "name": "DevPath — Find Your Way Through Software Engineering",
+  "short_name": "DevPath",
   "description": "Connect university Software Engineering courses to concepts, skills, career paths, DSA preparation, and personal progress.",
   "start_url": "/",
   "display": "standalone",

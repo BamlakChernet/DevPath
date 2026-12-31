@@ -6,7 +6,7 @@ import { ALL_DSA_TOPICS } from '../dsaTopics';
 import { COURSE_CAREER_MAP } from '../courseCareerMap';
 import { CAREER_SKILLS_MAP, SKILL_COURSES_MAP } from '../careerSkillsMap';
 
-describe('UNLOST seed data integrity', () => {
+describe('DevPath seed data integrity', () => {
   const courseSlugs = new Set(ALL_COURSES.map((c) => c.slug));
   const careerSlugs = new Set(ALL_CAREERS.map((c) => c.slug));
   const skillSlugs = new Set(ALL_SKILLS.map((s) => s.slug));

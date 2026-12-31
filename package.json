@@ -2,7 +2,7 @@
   "name": "unlost",
   "version": "0.1.0",
   "private": true,
-  "description": "UNLOST — Find your way through Software Engineering",
+  "description": "DevPath — Find Your Way Through Software Engineering",
   "workspaces": [
     "frontend",
     "backend"

@@ -1,5 +1,5 @@
 /**
- * UNLOST Backend Integration Test Suite
+ * DevPath Backend Integration Test Suite
  *
  * Runs against an isolated ephemeral HTTP port (app.listen(0)) using Node's
  * built-in fetch + assert.
@@ -67,7 +67,7 @@ async function run() {
   const addr = server.address();
   baseUrl = `http://127.0.0.1:${addr.port}`;
 
-  console.log(`\n[UNLOST TEST] Running API tests against ${baseUrl}\n`);
+  console.log(`\n[DEVPATH TEST] Running API tests against ${baseUrl}\n`);
 
   try {
     // ── Public & Security Tests ──────────────────────────────────────────────
@@ -103,7 +103,7 @@ async function run() {
       assert.strictEqual(json.data.edges.length, 48);
     });
 
-    await test('GET /api/v1/courses/systems-analysis-modeling includes full UNLOST content', async () => {
+    await test('GET /api/v1/courses/systems-analysis-modeling includes full DevPath content', async () => {
       const { status, json } = await req('GET', '/api/v1/courses/systems-analysis-modeling');
       assert.strictEqual(status, 200);
       assert.ok(json.data.whyItMatters);
@@ -404,7 +404,7 @@ async function run() {
     }
     await closePool();
     await new Promise((resolve) => server.close(resolve));
-    console.log(`\n[UNLOST TEST] Passed: ${passed}, Skipped DB suite: ${skipped}\n`);
+    console.log(`\n[DEVPATH TEST] Passed: ${passed}, Skipped DB suite: ${skipped}\n`);
   }
 }
 

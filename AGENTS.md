@@ -1,12 +1,12 @@
-# AGENTS.md — UNLOST Repository Guide
+# AGENTS.md — DevPath Repository Guide
 
 > Every AI agent working in this repository **must read this file first** before making any changes.
 
 ---
 
-## 1. What is UNLOST?
+## 1. What is DevPath?
 
-UNLOST is a **Software Engineering learning and career navigation platform** that connects:
+DevPath is a **Software Engineering learning and career navigation platform** that connects:
 
 **University Courses → Concepts → Skills → Practical Applications → Career Paths → Industry Expectations → Projects → Interview Preparation → Progress**
 
@@ -17,7 +17,7 @@ It helps students answer:
 - "How does this help my career?"
 - "How do I practice this?"
 
-### UNLOST is NOT:
+### DevPath is NOT:
 - A generic LMS or course marketplace
 - A LeetCode clone
 - A generic AI chatbot
@@ -97,7 +97,7 @@ unlost/
 > These conventions were established during Phase 2. All agents building features must follow them.
 
 ### Component Locations
-- **`frontend/src/components/ui/`** — Primitive UI components (Button, Badge, Card, Progress, Separator, Breadcrumb, Skeleton, Tabs). These wrap Radix UI primitives with UNLOST Tailwind styles. Import from the barrel: `@/components/ui`.
+- **`frontend/src/components/ui/`** — Primitive UI components (Button, Badge, Card, Progress, Separator, Breadcrumb, Skeleton, Tabs). These wrap Radix UI primitives with DevPath Tailwind styles. Import from the barrel: `@/components/ui`.
 - **`frontend/src/components/common/`** — Shared app-level components (PageContainer, LoadingSpinner, PageLoader, ErrorMessage, PageError, EmptyState). Import from barrel: `@/components/common`.
 - **`frontend/src/components/layout/`** — Layout building blocks (Header, PublicHeader, Footer). Import from barrel: `@/components/layout`.
 - **`frontend/src/features/`** — Feature-specific components (CourseCard, CareerCard, etc.). Build here in Phases 4–10.

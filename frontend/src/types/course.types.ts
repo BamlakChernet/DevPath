@@ -22,17 +22,17 @@ export interface CourseSummary {
   interviewRelevanceLevel?: InterviewRelevanceLevel;
   /** Derived concepts and skills used by course-list search without exposing full course content. */
   searchKeywords?: string[];
-  /** Indicates a course with the complete UNLOST content set. */
+  /** Indicates a course with the complete DevPath content set. */
   isPriority?: boolean;
 }
 
 /**
- * Full course detail with all UNLOST content fields.
+ * Full course detail with all DevPath content fields.
  */
 export interface Course extends CourseSummary {
   description?: string;
 
-  // The 7 UNLOST questions
+  // The 7 DevPath questions
   whyItMatters?: string;
   practicalUse?: string;
   industryRelevance?: string;

@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────
 
 /**
- * The 5 progress states used across all entity types in UNLOST.
+ * The 5 progress states used across all entity types in DevPath.
  * Do not reduce to a boolean — the granularity is intentional.
  */
 export type ProgressStatus =

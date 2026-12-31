@@ -1,4 +1,4 @@
-# UNLOST — Product Document
+# DevPath — Product Document
 
 ## Tagline
 **Find your way through Software Engineering.**
@@ -7,13 +7,13 @@
 
 ## Vision
 
-UNLOST is a Software Engineering learning and career navigation platform for:
+DevPath is a Software Engineering learning and career navigation platform for:
 - University students studying Software Engineering
 - Beginners interested in becoming software engineers
 
 It exists to answer the questions students never get answered in class:
 
-| Question | UNLOST Answer |
+| Question | DevPath Answer |
 |---|---|
 | What am I learning? | Course overview with concrete concepts |
 | Why does it matter? | Real-world relevance and career connections |
@@ -25,7 +25,7 @@ It exists to answer the questions students never get answered in class:
 
 ---
 
-## What UNLOST Is NOT
+## What DevPath Is NOT
 
 - A generic LMS or course marketplace (not Coursera, Udemy)
 - A LeetCode clone (we guide you *to* LeetCode, not replace it)
@@ -53,7 +53,7 @@ Projects + DSA + Interview Prep
       Progress
 ```
 
-Every course must answer all seven questions in the UNLOST course detail view.
+Every course must answer all seven questions in the DevPath course detail view.
 
 ---
 
@@ -63,16 +63,16 @@ Every course must answer all seven questions in the UNLOST course detail view.
 
 **Scenario:** A student says: *"I don't understand why I'm learning DSA."*
 
-1. They open UNLOST.
+1. They open DevPath.
 2. They find **Data Structures & Algorithms** in the course explorer.
-3. UNLOST shows:
+3. DevPath shows:
    - **Prerequisites:** Programming Fundamentals → OOP → DSA
    - **Why it matters:** Problem solving + algorithmic thinking
    - **Used in:** Software Engineering, Backend, Systems, Technical Interviews
    - **Interview relevance:** High for most software engineering roles
-4. UNLOST prompts: *"New to LeetCode? Here's how to start."*
+4. DevPath prompts: *"New to LeetCode? Here's how to start."*
 5. The student begins DSA — progress moves: `Not Started → Started → In Progress → Completed`
-6. UNLOST recommends the next step.
+6. DevPath recommends the next step.
 
 **This demo must work end-to-end for the hackathon.**
 
@@ -95,7 +95,7 @@ Every course must answer all seven questions in the UNLOST course detail view.
 
 ## Course Philosophy
 
-Every course in UNLOST must document:
+Every course in DevPath must document:
 
 | Field | Description |
 |---|---|
@@ -239,7 +239,7 @@ Projects   ███░░░░░░░
 
 ## DSA + LeetCode Philosophy
 
-UNLOST does not just say "learn DSA." It:
+DevPath does not just say "learn DSA." It:
 1. Shows how DSA connects to courses the student already took
 2. Shows career and interview relevance
 3. Onboards beginners to LeetCode with a guided introduction
@@ -368,7 +368,7 @@ AI output:
 
 ## Design Principles
 
-UNLOST should feel:
+DevPath should feel:
 - Modern and clean
 - Friendly and motivating
 - Technical but approachable

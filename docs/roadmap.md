@@ -1,6 +1,6 @@
-# UNLOST — Development Roadmap
+# DevPath — Development Roadmap
 
-> This is the authoritative task breakdown for building UNLOST.
+> This is the authoritative task breakdown for building DevPath.
 > Each phase includes: Objective, Tasks, Dependencies, Definition of Done, Complexity, and Assigned Agent.
 
 ---
@@ -64,7 +64,7 @@
 - [x] `cn()` utility in `utils/cn.ts`
 - [x] Barrel exports for all component directories
 - [x] Updated all placeholder pages to use `PageContainer` for consistent layout
-- [x] Built full `NotFoundPage` (404) with UNLOST branding
+- [x] Built full `NotFoundPage` (404) with DevPath branding
 - [x] Accessibility: skip-to-content link, focus-visible rings, aria attributes, role attributes
 - [x] Fixed TypeScript strict mode errors (vite/client types, unused imports)
 - [x] `npm run type-check` — 0 errors
@@ -80,7 +80,7 @@
 
 ## Phase 3 — Landing Page
 
-**Objective:** Create a compelling, conversion-oriented landing page that communicates UNLOST's core value.
+**Objective:** Create a compelling, conversion-oriented landing page that communicates DevPath's core value.
 
 **Status: ✅ COMPLETE**
 
@@ -140,7 +140,7 @@
 
 ## Phase 5 — Course Detail Experience
 
-**Objective:** Build the full UNLOST course detail experience — the core content page that answers all 10 student questions.
+**Objective:** Build the full DevPath course detail experience — the core content page that answers all 10 student questions.
 
 **Status: ✅ COMPLETE**
 
@@ -184,7 +184,7 @@
 
 ## Phase 6 — Interactive Curriculum Roadmap
 
-**Objective:** Build the visual course relationship graph — the primary visual feature of UNLOST.
+**Objective:** Build the visual course relationship graph — the primary visual feature of DevPath.
 
 **Tasks:**
 - [ ] Evaluate and confirm `reactflow` (already in package.json) for graph rendering
@@ -312,7 +312,7 @@
 
 ## Phase 10 — DSA & LeetCode Journey
 
-**Objective:** Build the DSA learning journey — one of UNLOST's core differentiators.
+**Objective:** Build the DSA learning journey — one of DevPath's core differentiators.
 
 **Tasks:**
 - [ ] Create DSA topic seed data in `frontend/src/data/dsaTopics.ts`
@@ -434,7 +434,7 @@
 
 ## Phase 14 — Deployment
 
-**Objective:** Deploy UNLOST to a public URL for the hackathon demo.
+**Objective:** Deploy DevPath to a public URL for the hackathon demo.
 
 **Tasks:**
 - [ ] Deploy frontend to Vercel

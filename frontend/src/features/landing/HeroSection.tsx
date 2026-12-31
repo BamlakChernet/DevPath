@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/utils/cn';
 
-// ── Mini product visual — shows the UNLOST concept loop ──────────────────────
+// ── Mini product visual — shows the DevPath concept loop ──────────────────────
 
 interface FlowNode {
   label: string;
@@ -34,7 +34,7 @@ function ProductVisual() {
         <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" />
         <span className="h-2.5 w-2.5 rounded-full bg-green-400" />
         <span className="ml-3 text-xs font-medium text-muted-foreground tracking-wide">
-          UNLOST — Your Journey
+          DevPath — Your Journey
         </span>
       </div>
 
@@ -128,7 +128,7 @@ export function HeroSection() {
             </h1>
 
             <p className="text-lg text-muted-foreground leading-relaxed mb-8 max-w-lg mx-auto md:mx-0">
-              UNLOST helps you understand what you're learning, why it matters,
+              DevPath helps you understand what you're learning, why it matters,
               and what to learn next — connecting your university courses to real
               skills, career paths, and interview preparation.
             </p>

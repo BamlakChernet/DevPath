@@ -1,4 +1,4 @@
--- UNLOST initial relational schema
+-- DevPath initial relational schema
 -- Requires PostgreSQL 13+ (gen_random_uuid() built-in, pgcrypto enabled as fallback)
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;

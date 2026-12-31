@@ -1,6 +1,6 @@
-# UNLOST — Deployment Guide
+# DevPath — Deployment Guide
 
-This guide covers deploying UNLOST as a production full-stack application with:
+This guide covers deploying DevPath as a production full-stack application with:
 - **Frontend:** Vercel (Vite React SPA)
 - **Backend:** Render (Node.js + Express + TypeScript)
 - **Database:** Managed PostgreSQL (Supabase, Neon, Render Postgres, or Railway)
@@ -37,7 +37,7 @@ You can use the included `render.yaml` blueprint or configure the service manual
 | `DATABASE_URL` | `postgresql://user:pass@host:5432/unlost?sslmode=require` |
 | `JWT_SECRET` | Cryptographically random string, **at least 32 characters** |
 | `JWT_EXPIRES_IN` | `7d` |
-| `ALLOWED_ORIGINS` | Exact frontend URL, e.g. `https://unlost.vercel.app` (comma-separated for multiple) |
+| `ALLOWED_ORIGINS` | Exact frontend URL, e.g. `https://devpath.vercel.app` (comma-separated for multiple) |
 | `AUTH_RATE_LIMIT_WINDOW_MS` | `900000` (15 min) |
 | `AUTH_RATE_LIMIT_MAX` | `30` |
 

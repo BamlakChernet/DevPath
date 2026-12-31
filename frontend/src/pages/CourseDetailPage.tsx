@@ -1,7 +1,7 @@
 /**
  * CourseDetailPage — Phase 5
  *
- * The full UNLOST course detail experience.
+ * The full DevPath course detail experience.
  * Answers all 10 student questions:
  *   1. What is this course?
  *   2. Why does it matter?
@@ -108,7 +108,7 @@ export default function CourseDetailPage() {
       {!hasFullContent && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-5 py-4">
           <p className="text-sm text-amber-800">
-            <strong>{course.name}</strong> is part of the full UNLOST curriculum.
+            <strong>{course.name}</strong> is part of the full DevPath curriculum.
             Detailed guidance — why it matters, concepts, skills, and practice ideas — is being developed.
             Course connections, career relevance, and progress tracking are available now.
           </p>

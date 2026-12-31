@@ -56,9 +56,9 @@ app.use(errorMiddleware);
 // ── Start server only when executed directly ─────────────────────────────────
 if (require.main === module) {
   app.listen(config.port, () => {
-    console.log(`[UNLOST API] Running on http://localhost:${config.port}`);
-    console.log(`[UNLOST API] Environment: ${config.nodeEnv}`);
-    console.log(`[UNLOST API] Allowed origins: ${config.allowedOrigins.join(', ')}`);
+    console.log(`[DEVPATH API] Running on http://localhost:${config.port}`);
+    console.log(`[DEVPATH API] Environment: ${config.nodeEnv}`);
+    console.log(`[DEVPATH API] Allowed origins: ${config.allowedOrigins.join(', ')}`);
   });
 }
 

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: unlost-api
+    name: devpath-api
     runtime: node
     plan: free
     buildCommand: npm install && npm run build --workspace=backend

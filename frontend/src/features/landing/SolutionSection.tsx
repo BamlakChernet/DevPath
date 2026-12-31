@@ -106,7 +106,7 @@ export function SolutionSection() {
               <span className="text-brand-600">You just need direction.</span>
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-5">
-              UNLOST connects your academic learning with the practical reality of software
+              DevPath connects your academic learning with the practical reality of software
               engineering. Every course is mapped to the skills it builds, the careers it
               supports, and the next steps you should take.
             </p>

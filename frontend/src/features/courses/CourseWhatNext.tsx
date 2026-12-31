@@ -1,6 +1,6 @@
 /**
  * CourseWhatNext — Section 11
- * Signature UNLOST feature: "What should I do next?"
+ * Signature DevPath feature: "What should I do next?"
  * Uses existing recommendedNext slugs from course data.
  */
 

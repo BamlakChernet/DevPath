@@ -1,10 +1,10 @@
-# UNLOST — Data Model
+# DevPath — Data Model
 
 ---
 
 ## Overview
 
-The data model is designed around the core UNLOST concept: **courses are nodes in a knowledge graph**, connected by typed relationships. Progress is tracked per user per entity. Every entity connects upward to careers and downward to practical skills.
+The data model is designed around the core DevPath concept: **courses are nodes in a knowledge graph**, connected by typed relationships. Progress is tracked per user per entity. Every entity connects upward to careers and downward to practical skills.
 
 ---
 
@@ -85,7 +85,7 @@ CREATE TABLE curricula (
 
 ### Course
 
-The central entity of UNLOST.
+The central entity of DevPath.
 
 ```sql
 CREATE TABLE courses (
@@ -98,7 +98,7 @@ CREATE TABLE courses (
   category             VARCHAR(100),                   -- 'foundation' | 'core' | 'advanced'
   difficulty           VARCHAR(50),                    -- 'beginner' | 'intermediate' | 'advanced'
 
-  -- The 7 questions UNLOST answers
+  -- The 7 questions DevPath answers
   why_it_matters       TEXT,
   practical_use        TEXT,
   industry_relevance   TEXT,
@@ -128,7 +128,7 @@ export interface Course {
   category?: 'foundation' | 'core' | 'advanced' | 'elective';
   difficulty?: 'beginner' | 'intermediate' | 'advanced';
 
-  // The 7 UNLOST questions
+  // The 7 DevPath questions
   whyItMatters?: string;
   practicalUse?: string;
   industryRelevance?: string;
@@ -157,7 +157,7 @@ export interface Course {
 
 ### CourseRelationship
 
-The graph edge table. This is one of the most important tables in UNLOST.
+The graph edge table. This is one of the most important tables in DevPath.
 
 ```sql
 CREATE TABLE course_relationships (
@@ -580,7 +580,7 @@ For the MVP, seed the database (and static `src/data/`) with:
 4. Database (Year 2, Foundation)
 5. Operating Systems (Year 3, Core)
 
-Each must have all 7 UNLOST questions answered, full relationship data, skills, career connections, and DSA links where applicable.
+Each must have all 7 DevPath questions answered, full relationship data, skills, career connections, and DSA links where applicable.
 
 ### All 26 Curriculum Courses (name + year + category minimum)
 

@@ -1,22 +1,22 @@
-# UNLOST
+# DevPath
 
 **Find Your Way Through Software Engineering**
 
-UNLOST is a full-stack learning and career navigation platform for Software Engineering students. It helps connect university coursework to practical engineering skills, real career paths, technical interview preparation, and measurable personal progress.
+DevPath is a full-stack learning and career navigation platform for Software Engineering students. It helps connect university coursework to practical engineering skills, real career paths, technical interview preparation, and measurable personal progress.
 
 ```
 University Courses → Concepts & Skills → Practical Applications → Career Paths → DSA & Interviews → Personal Progress
 ```
 
-UNLOST is **not** an LMS, university management system, LeetCode clone, job board, or generic AI chatbot.
+DevPath is **not** an LMS, university management system, LeetCode clone, job board, or generic AI chatbot.
 
 ---
 
-## The Problem UNLOST Solves
+## The Problem DevPath Solves
 
 Software Engineering students often study courses in isolation — passing exams without seeing how Fundamentals of Programming, OOP, Data Structures & Algorithms, Databases, and Operating Systems connect to each other, to real jobs, or to technical interviews.
 
-UNLOST answers those missing questions in one place:
+DevPath answers those missing questions in one place:
 - **What am I learning, and why does it matter?**
 - **How do my courses build on one another?**
 - **Where is this knowledge used in practice?**
@@ -28,9 +28,9 @@ UNLOST answers those missing questions in one place:
 
 ## Main Features
 
-- **Landing Page (`/`)** — Introduces UNLOST's core connection model, featured curriculum track, career paths, DSA guide, and dashboard.
+- **Landing Page (`/`)** — Introduces DevPath's core connection model, featured curriculum track, career paths, DSA guide, and dashboard.
 - **Course Explorer (`/courses`)** — Browse 26 courses, search by name, description, concept, or skill, and filter by academic year (`Year 2`, `Year 3`, `Year 4`) and category (`Foundation`, `Core`, `Advanced`) with live progress badges.
-- **Course Detail Pages (`/courses/:slug`)** — Full UNLOST breakdowns for 6 core courses (why it matters, concepts, skills built, practical use, industry & interview relevance, course connections, career connections, practice ideas, DSA links, recommended next steps) plus metadata, relationships, and progress tracking for all 26 courses.
+- **Course Detail Pages (`/courses/:slug`)** — Full DevPath breakdowns for 6 core courses (why it matters, concepts, skills built, practical use, industry & interview relevance, course connections, career connections, practice ideas, DSA links, recommended next steps) plus metadata, relationships, and progress tracking for all 26 courses.
 - **Interactive Curriculum Roadmap (`/roadmap`)** — Lazy-loaded ReactFlow graph displaying all 26 courses and 48 typed relationships (`prerequisite`, `builds_on`, `leads_to`, `related_to`) with aligned year column headers, edge filters, deep links (`?course=<slug>`), inspector panel, minimap, and a mobile-first **List View**.
 - **Career Explorer & Detail (`/careers`, `/careers/:slug`)** — 8 Software Engineering career paths with demand filters, mapped key skills (`Essential`, `Important`, `Nice to have`), connected university courses, commonly used technologies, and interview topics.
 - **Skills Explorer (`/skills`)** — Browse, search, and filter 20 core skills with related courses, related career paths, and 5-state progress tracking.
@@ -88,10 +88,10 @@ Backend seed data under `backend/src/data/` is synced with `frontend/src/data/` 
 ## Project Structure
 
 ```
-unlost/
+devpath/
 ├── frontend/
 │   ├── public/
-│   │   ├── favicon.svg         # UNLOST U-monogram browser icon
+│   │   ├── favicon.svg         # DevPath D-monogram browser icon
 │   │   └── site.webmanifest    # Browser app metadata
 │   ├── src/
 │   │   ├── components/         # ui/, common/ (incl. ErrorBoundary), layout/
@@ -204,7 +204,7 @@ Reference templates: [.env.example](.env.example), [backend/.env.example](backen
 
 ### 3. Create the database, run migrations, and verify seed
 
-Create an empty PostgreSQL database named `unlost`, then run:
+Create an empty PostgreSQL database named `devpath` (or keep `unlost` for existing local setups), then run:
 
 ```bash
 npm run build --workspace=backend
@@ -248,7 +248,7 @@ This repository is prepared for deployment (not yet publicly deployed). Full ins
 
 ## Current Limitations & Future Improvements
 
-- **Course content depth:** 6 of 26 courses have full detailed UNLOST breakdowns; the other 20 currently provide metadata, relationships, and honest notices pending verified syllabus details. 12 courses without verified career links display a `"still being mapped"` notice instead of generic fallbacks.
+- **Course content depth:** 6 of 26 courses have full detailed DevPath breakdowns; the other 20 currently provide metadata, relationships, and honest notices pending verified syllabus details. 12 courses without verified career links display a `"still being mapped"` notice instead of generic fallbacks.
 - **AI roadmap endpoint:** `POST /api/v1/ai/roadmap` is intentionally gated behind authentication and Zod validation and returns `501 NOT_IMPLEMENTED` until a live AI provider is integrated.
 - **Auth features:** Uses a single 7-day JWT without refresh tokens, email verification, or password-reset flow yet.
 - **Dependency roadmap:** `react-router-dom` remains on v6 (pure client-side SPA; SSR advisories do not apply) and Express `4.x` carries a transitive moderate `qs` advisory — plan upgrades deliberately with regression testing.

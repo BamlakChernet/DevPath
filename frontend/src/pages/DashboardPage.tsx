@@ -207,7 +207,7 @@ export default function DashboardPage() {
           </div>
           <h2 className="text-lg font-bold text-foreground">Sign in to view your progress</h2>
           <p className="text-sm text-muted-foreground">
-            Your course completion, review items, and DSA problems solved are securely stored in your UNLOST account.
+            Your course completion, review items, and DSA problems solved are securely stored in your DevPath account.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
             <Button asChild>
@@ -485,7 +485,7 @@ export default function DashboardPage() {
 
           <section className="rounded-xl border border-border bg-card p-5 space-y-2.5" aria-labelledby="quick-links-heading">
             <h2 id="quick-links-heading" className="mb-2 text-sm font-bold text-foreground">
-              Explore UNLOST
+              Explore DevPath
             </h2>
             <Button asChild variant="outline" size="sm" className="w-full justify-start">
               <Link to="/roadmap">
@@ -518,7 +518,7 @@ export default function DashboardPage() {
       <p className="mt-8 text-xs text-muted-foreground">
         {isStaticMode
           ? 'Progress is stored locally on this device.'
-          : 'Progress is saved securely to your UNLOST account.'}
+          : 'Progress is saved securely to your DevPath account.'}
       </p>
     </PageContainer>
   );

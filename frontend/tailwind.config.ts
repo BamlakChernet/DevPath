@@ -44,7 +44,7 @@ const config: Config = {
           DEFAULT:    'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        // UNLOST brand tokens
+        // DevPath brand tokens
         // Adjust these once the visual design is finalized
         brand: {
           50:  '#f0f4ff',

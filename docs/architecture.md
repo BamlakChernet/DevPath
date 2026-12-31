@@ -1,10 +1,10 @@
-# UNLOST — Architecture Document
+# DevPath — Architecture Document
 
 ---
 
 ## Overview
 
-UNLOST is a monorepo containing a React frontend and a Node.js/Express backend, backed by PostgreSQL. For the MVP, the frontend can operate largely with static seed data, with the backend API layered in progressively.
+DevPath is a monorepo containing a React frontend and a Node.js/Express backend, backed by PostgreSQL. For the MVP, the frontend can operate largely with static seed data, with the backend API layered in progressively.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -228,7 +228,7 @@ See `docs/data-model.md` for full entity definitions.
 1. **Course relationships are a separate table** (`course_relationships`) with a typed edge — not a simple foreign key. This enables the graph traversal needed for the roadmap visualization.
 2. **Progress is tracked per entity type** — separate progress records for courses, skills, and DSA topics.
 3. **All IDs are UUIDs** — avoids enumerable ID attacks and makes multi-tenant support easier later.
-4. **Curricula are first-class entities** — the database supports multiple curricula so UNLOST can serve different universities.
+4. **Curricula are first-class entities** — the database supports multiple curricula so DevPath can serve different universities.
 
 ---
 

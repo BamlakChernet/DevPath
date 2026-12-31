@@ -1,7 +1,7 @@
 /**
- * Static course seed data for UNLOST MVP.
+ * Static course seed data for DevPath MVP.
  *
- * The 5 priority courses have full UNLOST content (all 7 questions answered).
+ * The 5 priority courses have full DevPath content (all 7 questions answered).
  * The remaining 21 courses have basic metadata only.
  *
  * Content for priority courses was developed for the hackathon.
@@ -14,7 +14,7 @@
 import type { Course } from '../types/course.types';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// PRIORITY COURSES (Full UNLOST content)
+// PRIORITY COURSES (Full DevPath content)
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const FUNDAMENTALS_OF_PROGRAMMING: Course = {

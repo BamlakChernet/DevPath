@@ -11,7 +11,7 @@ const badgeVariants = cva(
         secondary:   'bg-secondary text-secondary-foreground',
         outline:     'border border-border text-foreground',
         destructive: 'bg-red-100 text-red-700',
-        // Semantic variants used throughout UNLOST
+        // Semantic variants used throughout DevPath
         foundation:  'bg-violet-100 text-violet-700',
         core:        'bg-blue-100 text-blue-700',
         advanced:    'bg-emerald-100 text-emerald-700',

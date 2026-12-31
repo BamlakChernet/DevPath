@@ -80,7 +80,7 @@ export default function RegisterPage() {
           <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-3 text-xs text-blue-800">
             <Info className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
             <span>
-              UNLOST is currently running in <strong>static demo mode</strong>. Switch to backend API mode (<code className="font-mono">VITE_USE_STATIC_DATA=false</code>) to create accounts.
+              DevPath is currently running in <strong>static demo mode</strong>. Switch to backend API mode (<code className="font-mono">VITE_USE_STATIC_DATA=false</code>) to create accounts.
             </span>
           </div>
         )}

@@ -7,7 +7,7 @@ type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 
 function log(level: LogLevel, message: string, meta?: unknown): void {
   const timestamp = new Date().toISOString();
-  const prefix = `[UNLOST ${level.toUpperCase()}] ${timestamp}`;
+  const prefix = `[DEVPATH ${level.toUpperCase()}] ${timestamp}`;
   if (meta !== undefined) {
     console[level === 'debug' ? 'log' : level](`${prefix} ${message}`, meta);
   } else {

@@ -40,9 +40,9 @@ export function Header() {
           <Link
             to="/"
             className="flex items-center gap-2 font-bold text-lg tracking-tight text-foreground hover:text-brand-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-            aria-label="UNLOST — Home"
+            aria-label="DevPath — Home"
           >
-            <span className="text-brand-600">UNLOST</span>
+            <span className="text-brand-600">DevPath</span>
           </Link>
 
           {/* Desktop nav */}

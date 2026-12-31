@@ -116,7 +116,7 @@ export function CareerPathsSection() {
             Where could your skills take you?
           </h2>
           <p className="text-muted-foreground leading-relaxed">
-            Software Engineering opens many paths. UNLOST maps your courses and skills to real
+            Software Engineering opens many paths. DevPath maps your courses and skills to real
             career directions so you can make informed choices about what to focus on.
           </p>
         </div>

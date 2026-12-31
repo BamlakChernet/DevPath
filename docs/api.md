@@ -1,10 +1,10 @@
-# UNLOST — API Design
+# DevPath — API Design
 
 ---
 
 ## Overview
 
-The UNLOST REST API is versioned under `/api/v1`. All responses follow a consistent envelope format.
+The DevPath REST API is versioned under `/api/v1`. All responses follow a consistent envelope format.
 
 **Base URL:** `http://localhost:3001/api/v1` (development)
 

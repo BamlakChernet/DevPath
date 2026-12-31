@@ -66,7 +66,7 @@ async function request<T>(
   } catch {
     throw new ApiError(
       'NETWORK_ERROR',
-      'Unable to reach the UNLOST server. Check that the backend is running.',
+      'Unable to reach the DevPath server. Check that the backend is running.',
       0,
     );
   }

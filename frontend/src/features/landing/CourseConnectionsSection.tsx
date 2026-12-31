@@ -116,7 +116,7 @@ export function CourseConnectionsSection() {
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-5">
               Stop seeing your courses as isolated subjects. Every course builds on
-              the previous one and opens the door to the next. UNLOST maps the full
+              the previous one and opens the door to the next. DevPath maps the full
               curriculum as a connected graph.
             </p>
             <p className="text-muted-foreground leading-relaxed mb-8">

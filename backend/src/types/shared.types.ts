@@ -1,5 +1,5 @@
 /**
- * Shared TypeScript types for the UNLOST backend.
+ * Shared TypeScript types for the DevPath backend.
  * These mirror the frontend types — keep them in sync.
  *
  * When the project matures, consider extracting shared types to a
@@ -90,7 +90,7 @@ export interface CourseSummary {
   interviewRelevanceLevel?: InterviewRelevanceLevel;
   /** Derived concepts and skills used by course-list search without exposing full course content. */
   searchKeywords?: string[];
-  /** Indicates a course with the complete UNLOST content set. */
+  /** Indicates a course with the complete DevPath content set. */
   isPriority?: boolean;
 }
 

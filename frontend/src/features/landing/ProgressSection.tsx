@@ -49,7 +49,7 @@ function DashboardMockup() {
       {/* Title bar */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-muted/30">
         <div>
-          <p className="text-sm font-bold text-foreground">UNLOST Journey</p>
+          <p className="text-sm font-bold text-foreground">DevPath Journey</p>
           <p className="text-xs text-muted-foreground">Your progress at a glance</p>
         </div>
         <div className="flex items-center gap-1.5">
@@ -132,7 +132,7 @@ export function ProgressSection() {
               <span className="text-brand-600">visible.</span>
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-5">
-              Progress means more than a grade. UNLOST tracks where you are in
+              Progress means more than a grade. DevPath tracks where you are in
               your learning journey — across courses, skills, and DSA preparation.
             </p>
 

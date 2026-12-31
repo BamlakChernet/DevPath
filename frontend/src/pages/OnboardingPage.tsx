@@ -2,7 +2,7 @@
  * OnboardingPage — Lightweight Student Quick-Start
  *
  * No account or auth required. Helps students choose the right entry point
- * into UNLOST based on where they currently are in their SE journey.
+ * into DevPath based on where they currently are in their SE journey.
  */
 
 import { useState } from 'react';
@@ -130,7 +130,7 @@ export default function OnboardingPage() {
           Where are you in your Software Engineering journey?
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          Choose what fits you best right now and UNLOST will point you straight to the most useful place to start.
+          Choose what fits you best right now and DevPath will point you straight to the most useful place to start.
         </p>
       </div>
 

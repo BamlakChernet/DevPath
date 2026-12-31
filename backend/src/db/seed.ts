@@ -24,7 +24,7 @@ export async function runSeed(): Promise<void> {
   await runMigrations();
 
   console.log(
-    `[UNLOST SEED] Curriculum ready: ${STATIC_COURSES.length} courses, ${STATIC_COURSE_EDGES.length} edges, ${STATIC_CAREERS.length} careers, ${STATIC_DSA_TOPICS.length} DSA topics, ${STATIC_SKILLS.length} skills.`,
+    `[DEVPATH SEED] Curriculum ready: ${STATIC_COURSES.length} courses, ${STATIC_COURSE_EDGES.length} edges, ${STATIC_CAREERS.length} careers, ${STATIC_DSA_TOPICS.length} DSA topics, ${STATIC_SKILLS.length} skills.`,
   );
 
   // Verify database tables exist and are queryable
@@ -35,14 +35,14 @@ export async function runSeed(): Promise<void> {
     UNION ALL SELECT 'skill_progress', COUNT(*)::text FROM skill_progress
   `);
   for (const row of counts) {
-    console.log(`[UNLOST SEED] Table ${row.table_name}: ${row.row_count} row(s)`);
+    console.log(`[DEVPATH SEED] Table ${row.table_name}: ${row.row_count} row(s)`);
   }
 
   // Optional local demo user (explicit opt-in only)
   if (process.env['SEED_DEMO_USER'] === 'true') {
     const email = (process.env['DEMO_USER_EMAIL'] ?? '').trim().toLowerCase();
     const password = process.env['DEMO_USER_PASSWORD'] ?? '';
-    const name = (process.env['DEMO_USER_NAME'] ?? 'UNLOST Demo Student').trim();
+    const name = (process.env['DEMO_USER_NAME'] ?? 'DevPath Demo Student').trim();
 
     if (!email || password.length < 8) {
       throw new Error(
@@ -52,11 +52,11 @@ export async function runSeed(): Promise<void> {
 
     const existing = await findUserByEmail(email);
     if (existing) {
-      console.log(`[UNLOST SEED] Demo user already exists: ${email}`);
+      console.log(`[DEVPATH SEED] Demo user already exists: ${email}`);
     } else {
       const passwordHash = await hashPassword(password);
       await createUser({ name, email, passwordHash, academicYear: 3 });
-      console.log(`[UNLOST SEED] Created demo user: ${email}`);
+      console.log(`[DEVPATH SEED] Created demo user: ${email}`);
     }
   }
 }
@@ -67,7 +67,7 @@ if (require.main === module) {
       await closePool();
     })
     .catch(async (err) => {
-      console.error('[UNLOST SEED] Seed failed:', err);
+      console.error('[DEVPATH SEED] Seed failed:', err);
       await closePool();
       process.exit(1);
     });

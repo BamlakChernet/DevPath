@@ -68,7 +68,7 @@ export function errorMiddleware(
   }
 
   // Unexpected error
-  console.error('[UNLOST ERROR]', err);
+  console.error('[DEVPATH ERROR]', err);
   res.status(500).json({
     success: false,
     error: {

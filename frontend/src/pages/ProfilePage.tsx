@@ -32,11 +32,11 @@ export default function ProfilePage() {
     return (
       <PageContainer
         title="Profile"
-        description="Manage your UNLOST student profile."
+        description="Manage your DevPath student profile."
       >
         <div className="max-w-lg rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
           <p>
-            UNLOST is currently running in <strong>static demo mode</strong>. No account is required, and progress is saved locally in your browser.
+            DevPath is currently running in <strong>static demo mode</strong>. No account is required, and progress is saved locally in your browser.
           </p>
           <Button asChild variant="outline" size="sm" className="mt-4">
             <Link to="/dashboard">Back to Dashboard</Link>

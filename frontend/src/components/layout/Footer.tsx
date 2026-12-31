@@ -38,9 +38,9 @@ export function Footer() {
             <Link
               to="/"
               className="font-bold text-lg tracking-tight text-brand-600 hover:text-brand-700 transition-colors"
-              aria-label="UNLOST — Home"
+              aria-label="DevPath — Home"
             >
-              UNLOST
+              DevPath
             </Link>
             <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
               Find your way through Software Engineering.
@@ -72,7 +72,7 @@ export function Footer() {
         <Separator className="my-8" />
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} UNLOST. Built for Software Engineering students.</p>
+          <p>© {new Date().getFullYear()} DevPath. Built for Software Engineering students.</p>
           <p>
             Educational platform — content is sample/seed data for demo purposes.
           </p>

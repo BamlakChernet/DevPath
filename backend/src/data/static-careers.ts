@@ -3,7 +3,7 @@
  */
 
 /**
- * Career path seed data for UNLOST MVP.
+ * Career path seed data for DevPath MVP.
  *
  * These are educational career paths for Software Engineering.
  * Skill requirements are sample/educational data — not claims about
