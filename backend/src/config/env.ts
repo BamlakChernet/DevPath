@@ -27,6 +27,8 @@ export const config = {
 
   // Database
   databaseUrl: process.env['DATABASE_URL'],
+  databaseSsl: process.env['DATABASE_SSL'],
+  databaseSslRejectUnauthorized: process.env['DATABASE_SSL_REJECT_UNAUTHORIZED'],
 
   // Supabase — optional
   supabaseUrl: process.env['SUPABASE_URL'],
