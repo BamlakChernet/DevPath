@@ -1,168 +1,250 @@
 /**
- * Progress service.
+ * Progress service — PostgreSQL-backed per authenticated user.
  *
- * MVP: stores progress in a simple in-memory map keyed by session_id.
- * This is sufficient for the hackathon demo — data is not persisted across restarts.
- *
- * When auth + DB are ready: replace the in-memory store with database queries.
- * The interface (function signatures + return types) must not change.
+ * All operations require an authenticated userId and validate entity slugs
+ * against the UNLOST curriculum definitions.
  */
 
+import { NotFoundError } from '../middleware/error.middleware';
+import { STATIC_COURSES } from '../data/static-courses';
+import { STATIC_DSA_TOPICS } from '../data/static-dsa';
+import { STATIC_SKILLS } from '../data/static-skills';
+import {
+  deleteCourseProgress as deleteCourseProgressRow,
+  deleteDSAProgress as deleteDSAProgressRow,
+  getCourseProgressByUser,
+  getDSAProgressByUser,
+  getSingleCourseProgress,
+  getSingleDSAProgress,
+  getSkillProgressByUser,
+  upsertCourseProgress,
+  upsertDSAProgress,
+  upsertSkillProgress,
+} from '../models/progress.model';
+import { statusToPercentage } from '../utils/progress';
 import type {
-  UserCourseProgress,
-  UserSkillProgress,
-  UserDSAProgress,
-  ProgressSummary,
   ProgressStatus,
-  UpdateProgressPayload,
+  ProgressSummary,
+  UserCourseProgress,
+  UserDSAProgress,
+  UserSkillProgress,
 } from '../types/shared.types';
 
-// In-memory store: sessionId → entity slug → progress record
-const courseProgressStore = new Map<string, Map<string, UserCourseProgress>>();
-const skillProgressStore = new Map<string, Map<string, UserSkillProgress>>();
-const dsaProgressStore = new Map<string, Map<string, UserDSAProgress>>();
+const VALID_COURSE_SLUGS = new Set(STATIC_COURSES.map((c) => c.slug));
+const VALID_DSA_SLUGS = new Set(STATIC_DSA_TOPICS.map((t) => t.slug));
+const VALID_SKILL_SLUGS = new Set(STATIC_SKILLS.map((s) => s.slug));
 
-const DEFAULT_SESSION = 'default';
-
-function sessionKey(sessionId?: string): string {
-  return sessionId ?? DEFAULT_SESSION;
+export interface UpdateCourseProgressInput {
+  status?: ProgressStatus;
+  progressPercentage?: number;
+  notes?: string | null;
 }
 
-function getOrCreate<T>(store: Map<string, Map<string, T>>, key: string): Map<string, T> {
-  if (!store.has(key)) store.set(key, new Map());
-  return store.get(key)!;
+export interface UpdateSkillProgressInput {
+  status?: ProgressStatus;
+  progressPercentage?: number;
+}
+
+export interface UpdateDSAProgressInput {
+  status?: ProgressStatus;
+  problemsAttempted?: number;
+  problemsSolved?: number;
+  needsReview?: boolean;
 }
 
 // ── Course Progress ───────────────────────────────────────────────────────────
 
-export async function getCourseProgress(sessionId?: string): Promise<UserCourseProgress[]> {
-  const map = getOrCreate(courseProgressStore, sessionKey(sessionId));
-  return Array.from(map.values());
+export async function getCourseProgress(userId: string): Promise<UserCourseProgress[]> {
+  return getCourseProgressByUser(userId);
 }
 
 export async function updateCourseProgress(
+  userId: string,
   slug: string,
-  payload: UpdateProgressPayload,
-  sessionId?: string,
+  payload: UpdateCourseProgressInput,
 ): Promise<UserCourseProgress> {
-  const map = getOrCreate(courseProgressStore, sessionKey(sessionId));
-  const existing = map.get(slug);
+  if (!VALID_COURSE_SLUGS.has(slug)) {
+    throw new NotFoundError(`Course not found: ${slug}`);
+  }
+
+  const existing = await getSingleCourseProgress(userId, slug);
   const now = new Date().toISOString();
 
-  const updated: UserCourseProgress = {
-    courseId: slug,
-    courseSlug: slug,
-    status: (payload['status'] as ProgressStatus) ?? existing?.status ?? 'not_started',
-    progressPercentage: (payload['progressPercentage'] as number) ?? existing?.progressPercentage ?? 0,
-    notes: (payload['notes'] as string) ?? existing?.notes,
-    startedAt: existing?.startedAt ?? (payload['status'] !== 'not_started' ? now : undefined),
-    completedAt: payload['status'] === 'completed' ? now : existing?.completedAt,
-    updatedAt: now,
-  };
+  const nextStatus: ProgressStatus = payload.status ?? existing?.status ?? 'not_started';
+  const nextPercentage =
+    payload.progressPercentage ??
+    (payload.status !== undefined
+      ? statusToPercentage(nextStatus)
+      : existing?.progressPercentage ?? statusToPercentage(nextStatus));
 
-  map.set(slug, updated);
-  return updated;
+  const nextNotes =
+    payload.notes === undefined ? (existing?.notes ?? null) : payload.notes;
+
+  const startedAt =
+    nextStatus === 'not_started'
+      ? null
+      : (existing?.startedAt ?? now);
+
+  const completedAt =
+    nextStatus === 'completed'
+      ? now
+      : nextStatus === 'not_started'
+        ? null
+        : (existing?.completedAt ?? null);
+
+  return upsertCourseProgress({
+    userId,
+    courseSlug: slug,
+    status: nextStatus,
+    progressPercentage: nextPercentage,
+    notes: nextNotes,
+    startedAt,
+    completedAt,
+  });
+}
+
+export async function resetCourseProgress(
+  userId: string,
+  slug: string,
+): Promise<{ reset: boolean; courseSlug: string }> {
+  if (!VALID_COURSE_SLUGS.has(slug)) {
+    throw new NotFoundError(`Course not found: ${slug}`);
+  }
+  const reset = await deleteCourseProgressRow(userId, slug);
+  return { reset, courseSlug: slug };
 }
 
 // ── Skill Progress ────────────────────────────────────────────────────────────
 
+export async function getSkillProgress(userId: string): Promise<UserSkillProgress[]> {
+  return getSkillProgressByUser(userId);
+}
+
 export async function updateSkillProgress(
+  userId: string,
   slug: string,
-  payload: UpdateProgressPayload,
-  sessionId?: string,
+  payload: UpdateSkillProgressInput,
 ): Promise<UserSkillProgress> {
-  const map = getOrCreate(skillProgressStore, sessionKey(sessionId));
-  const existing = map.get(slug);
-  const now = new Date().toISOString();
+  if (!VALID_SKILL_SLUGS.has(slug)) {
+    throw new NotFoundError(`Skill not found: ${slug}`);
+  }
 
-  const updated: UserSkillProgress = {
-    skillId: slug,
+  const existingList = await getSkillProgressByUser(userId);
+  const existing = existingList.find((s) => s.skillSlug === slug) ?? null;
+
+  const nextStatus: ProgressStatus = payload.status ?? existing?.status ?? 'not_started';
+  const nextPercentage =
+    payload.progressPercentage ??
+    (payload.status !== undefined
+      ? statusToPercentage(nextStatus)
+      : existing?.progressPercentage ?? statusToPercentage(nextStatus));
+
+  return upsertSkillProgress({
+    userId,
     skillSlug: slug,
-    status: (payload['status'] as ProgressStatus) ?? existing?.status ?? 'not_started',
-    progressPercentage: (payload['progressPercentage'] as number) ?? existing?.progressPercentage ?? 0,
-    updatedAt: now,
-  };
-
-  map.set(slug, updated);
-  return updated;
+    status: nextStatus,
+    progressPercentage: nextPercentage,
+  });
 }
 
 // ── DSA Progress ──────────────────────────────────────────────────────────────
 
-export async function getDSAProgress(sessionId?: string): Promise<UserDSAProgress[]> {
-  const map = getOrCreate(dsaProgressStore, sessionKey(sessionId));
-  return Array.from(map.values());
+export async function getDSAProgress(userId: string): Promise<UserDSAProgress[]> {
+  return getDSAProgressByUser(userId);
 }
 
 export async function updateDSAProgress(
+  userId: string,
   slug: string,
-  payload: UpdateProgressPayload,
-  sessionId?: string,
+  payload: UpdateDSAProgressInput,
 ): Promise<UserDSAProgress> {
-  const map = getOrCreate(dsaProgressStore, sessionKey(sessionId));
-  const existing = map.get(slug);
+  if (!VALID_DSA_SLUGS.has(slug)) {
+    throw new NotFoundError(`DSA topic not found: ${slug}`);
+  }
+
+  const existing = await getSingleDSAProgress(userId, slug);
   const now = new Date().toISOString();
 
-  const updated: UserDSAProgress = {
-    dsaTopicId: slug,
-    dsaTopicSlug: slug,
-    status: (payload['status'] as ProgressStatus) ?? existing?.status ?? 'not_started',
-    problemsAttempted: (payload['problemsAttempted'] as number) ?? existing?.problemsAttempted ?? 0,
-    problemsSolved: (payload['problemsSolved'] as number) ?? existing?.problemsSolved ?? 0,
-    needsReview: (payload['needsReview'] as boolean) ?? existing?.needsReview ?? false,
-    lastPracticedAt: now,
-    updatedAt: now,
-  };
+  const nextStatus: ProgressStatus = payload.status ?? existing?.status ?? 'not_started';
+  const nextSolved = payload.problemsSolved ?? existing?.problemsSolved ?? 0;
+  const nextAttempted = Math.max(
+    nextSolved,
+    payload.problemsAttempted ?? existing?.problemsAttempted ?? 0,
+  );
+  const nextNeedsReview =
+    payload.needsReview ?? (payload.status !== undefined ? nextStatus === 'needs_review' : (existing?.needsReview ?? false));
 
-  map.set(slug, updated);
-  return updated;
+  return upsertDSAProgress({
+    userId,
+    topicSlug: slug,
+    status: nextStatus,
+    problemsAttempted: nextAttempted,
+    problemsSolved: nextSolved,
+    needsReview: nextNeedsReview,
+    lastPracticedAt: now,
+  });
+}
+
+export async function resetDSAProgress(
+  userId: string,
+  slug: string,
+): Promise<{ reset: boolean; dsaTopicSlug: string }> {
+  if (!VALID_DSA_SLUGS.has(slug)) {
+    throw new NotFoundError(`DSA topic not found: ${slug}`);
+  }
+  const reset = await deleteDSAProgressRow(userId, slug);
+  return { reset, dsaTopicSlug: slug };
 }
 
 // ── Summary ───────────────────────────────────────────────────────────────────
 
-export async function getProgressSummary(sessionId?: string): Promise<ProgressSummary> {
-  const TOTAL_COURSES = 26;
-  const TOTAL_SKILLS = 20;
-  const TOTAL_DSA = 10;
+export async function getProgressSummary(userId: string): Promise<ProgressSummary> {
+  const totalCourses = STATIC_COURSES.length;
+  const totalSkills = STATIC_SKILLS.length;
+  const totalDSA = STATIC_DSA_TOPICS.length;
 
-  const key = sessionKey(sessionId);
-  const courseMap = getOrCreate(courseProgressStore, key);
-  const skillMap = getOrCreate(skillProgressStore, key);
-  const dsaMap = getOrCreate(dsaProgressStore, key);
-
-  const courseValues = Array.from(courseMap.values());
-  const skillValues = Array.from(skillMap.values());
-  const dsaValues = Array.from(dsaMap.values());
+  const [courseValues, skillValues, dsaValues] = await Promise.all([
+    getCourseProgressByUser(userId),
+    getSkillProgressByUser(userId),
+    getDSAProgressByUser(userId),
+  ]);
 
   const completedCourses = courseValues.filter((p) => p.status === 'completed').length;
   const inProgressCourses = courseValues.filter((p) => p.status === 'in_progress').length;
   const startedCourses = courseValues.filter((p) => p.status === 'started').length;
+  const needsReviewCourses = courseValues.filter((p) => p.status === 'needs_review').length;
+
   const acquiredSkills = skillValues.filter((p) => p.status === 'completed').length;
+
   const completedDSA = dsaValues.filter((p) => p.status === 'completed').length;
   const inProgressDSA = dsaValues.filter((p) => p.status === 'in_progress').length;
 
-  const coursePercentage = Math.round((completedCourses / TOTAL_COURSES) * 100);
-  const skillPercentage = Math.round((acquiredSkills / TOTAL_SKILLS) * 100);
-  const dsaPercentage = Math.round((completedDSA / TOTAL_DSA) * 100);
+  const coursePercentage = totalCourses > 0 ? Math.round((completedCourses / totalCourses) * 100) : 0;
+  const skillPercentage = totalSkills > 0 ? Math.round((acquiredSkills / totalSkills) * 100) : 0;
+  const dsaPercentage = totalDSA > 0 ? Math.round((completedDSA / totalDSA) * 100) : 0;
   const overall = Math.round((coursePercentage + skillPercentage + dsaPercentage) / 3);
 
   return {
     overall,
     courses: {
-      total: TOTAL_COURSES,
+      total: totalCourses,
       completed: completedCourses,
       inProgress: inProgressCourses,
       started: startedCourses,
-      notStarted: TOTAL_COURSES - completedCourses - inProgressCourses - startedCourses,
+      needsReview: needsReviewCourses,
+      notStarted: Math.max(
+        0,
+        totalCourses - completedCourses - inProgressCourses - startedCourses - needsReviewCourses,
+      ),
       percentage: coursePercentage,
     },
     skills: {
-      total: TOTAL_SKILLS,
+      total: totalSkills,
       acquired: acquiredSkills,
       percentage: skillPercentage,
     },
     dsa: {
-      total: TOTAL_DSA,
+      total: totalDSA,
       completed: completedDSA,
       inProgress: inProgressDSA,
       percentage: dsaPercentage,

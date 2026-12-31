@@ -12,6 +12,7 @@ import {
   nextProgressStatus,
 } from '../services/progressService';
 import type { UpdateDSAProgressPayload } from '../types/progress.types';
+import { useAuth } from '../context/AuthContext';
 
 interface UseCourseProgressListResult {
   progress: UserCourseProgress[];
@@ -27,9 +28,19 @@ export function useCourseProgressList(): UseCourseProgressListResult {
   const [progress, setProgress] = useState<UserCourseProgress[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { isAuthenticated, isStaticMode } = useAuth();
+  const canPersist = isStaticMode || isAuthenticated;
 
   useEffect(() => {
+    if (!canPersist) {
+      setProgress([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
     let cancelled = false;
+    setLoading(true);
 
     getCourseProgress()
       .then((data) => {
@@ -45,7 +56,7 @@ export function useCourseProgressList(): UseCourseProgressListResult {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [canPersist]);
 
   return { progress, loading, error };
 }

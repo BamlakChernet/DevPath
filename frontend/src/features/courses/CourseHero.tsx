@@ -17,6 +17,7 @@ import {
   CATEGORY_COLORS,
 } from '@/utils/formatters';
 import { PROGRESS_LABELS, PROGRESS_COLORS, statusToPercentage } from '@/utils/progressUtils';
+import { useAuth } from '@/context/AuthContext';
 import type { Course } from '@/types/course.types';
 import type { ProgressStatus, UserCourseProgress } from '@/types/progress.types';
 
@@ -45,6 +46,8 @@ const NEXT_ACTION_LABEL: Record<string, string> = {
 };
 
 export function CourseHero({ course, progress, updating, onCycleProgress, onSetStatus }: CourseHeroProps) {
+  const { isAuthenticated, isStaticMode } = useAuth();
+  const canTrack = isStaticMode || isAuthenticated;
   const status = progress?.status ?? 'not_started';
   const percentage = progress?.progressPercentage ?? statusToPercentage(status);
   const StatusIcon = STATUS_ICONS[status];
@@ -152,26 +155,41 @@ export function CourseHero({ course, progress, updating, onCycleProgress, onSetS
                 />
               </div>
 
-              <Button
-                onClick={onCycleProgress}
-                disabled={updating}
-                className="w-full"
-                size="sm"
-                variant={status === 'completed' ? 'outline' : 'default'}
-              >
-                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                {updating ? 'Updating…' : nextActionLabel}
-              </Button>
+              {canTrack ? (
+                <>
+                  <Button
+                    onClick={onCycleProgress}
+                    disabled={updating}
+                    className="w-full"
+                    size="sm"
+                    variant={status === 'completed' ? 'outline' : 'default'}
+                  >
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    {updating ? 'Updating…' : nextActionLabel}
+                  </Button>
 
-              {status !== 'not_started' && onSetStatus && (
-                <button
-                  type="button"
-                  onClick={() => onSetStatus('not_started')}
-                  disabled={updating}
-                  className="mt-2.5 w-full text-center text-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
-                >
-                  Reset to Not Started
-                </button>
+                  {status !== 'not_started' && onSetStatus && (
+                    <button
+                      type="button"
+                      onClick={() => onSetStatus('not_started')}
+                      disabled={updating}
+                      className="mt-2.5 w-full text-center text-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
+                    >
+                      Reset to Not Started
+                    </button>
+                  )}
+                </>
+              ) : (
+                <div className="space-y-2">
+                  <Button asChild className="w-full" size="sm">
+                    <Link to="/login" state={{ from: `/courses/${course.slug}` }}>
+                      Sign in to save progress
+                    </Link>
+                  </Button>
+                  <p className="text-center text-[11px] text-muted-foreground">
+                    Progress syncs to your account
+                  </p>
+                </div>
               )}
             </div>
           </div>

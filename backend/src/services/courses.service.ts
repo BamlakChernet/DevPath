@@ -1,10 +1,6 @@
 /**
  * Courses service — business logic layer.
- *
- * In the MVP, this returns static seed data that mirrors the frontend data.
- * When the database is wired up, swap the static imports for model calls.
- *
- * The shape of returned data must always match the types in src/types/shared.types.ts.
+ * Serves synced static curriculum seed data (26 courses, 48 typed edges).
  */
 
 import { NotFoundError } from '../middleware/error.middleware';
@@ -15,27 +11,37 @@ import type {
   CourseRelationshipsResult,
   CoursesQueryParams,
 } from '../types/shared.types';
-
-// ── Static seed data (mirrors frontend/src/data/) ────────────────────────────
-// In production, replace these imports with database model calls.
 import { STATIC_COURSES, STATIC_COURSE_EDGES } from '../data/static-courses';
+
+function hasCompleteUnlostContent(course: Course): boolean {
+  return Boolean(
+    course.whyItMatters &&
+      course.practicalUse &&
+      course.industryRelevance &&
+      course.interviewRelevance,
+  );
+}
 
 export async function getCourses(params?: CoursesQueryParams): Promise<CourseSummary[]> {
   let results: CourseSummary[] = STATIC_COURSES.map(toSummary);
 
-  if (params?.year !== undefined) {
+  if (params?.year !== undefined && !Number.isNaN(params.year)) {
     results = results.filter((c) => c.academicYear === params.year);
   }
   if (params?.category) {
     results = results.filter((c) => c.category === params.category);
   }
   if (params?.search) {
-    const q = params.search.toLowerCase();
-    results = results.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        (c.shortDescription?.toLowerCase().includes(q) ?? false),
-    );
+    const q = params.search.trim().toLowerCase();
+    if (q) {
+      results = results.filter((c) =>
+        [c.name, c.shortDescription, ...(c.searchKeywords ?? [])]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+          .includes(q),
+      );
+    }
   }
 
   return results;
@@ -57,8 +63,12 @@ export async function getCourseRelationships(slug: string): Promise<CourseRelati
     const fromCourse = STATIC_COURSES.find((c) => c.slug === e.from);
     const toCourse = STATIC_COURSES.find((c) => c.slug === e.to);
     return {
-      fromCourse: fromCourse ? toSummary(fromCourse) : { slug: e.from, name: e.from, id: e.from, shortDescription: '' },
-      toCourse: toCourse ? toSummary(toCourse) : { slug: e.to, name: e.to, id: e.to, shortDescription: '' },
+      fromCourse: fromCourse
+        ? toSummary(fromCourse)
+        : { slug: e.from, name: e.from, id: e.from, shortDescription: '' },
+      toCourse: toCourse
+        ? toSummary(toCourse)
+        : { slug: e.to, name: e.to, id: e.to, shortDescription: '' },
       relationshipType: e.type,
       weight: e.weight,
     };
@@ -80,6 +90,7 @@ export async function getCourseGraph(): Promise<CourseGraph> {
 }
 
 function toSummary(course: Course): CourseSummary {
+  const searchKeywords = Array.from(new Set([...course.concepts, ...course.skillsBuilt]));
   return {
     id: course.id,
     slug: course.slug,
@@ -89,5 +100,7 @@ function toSummary(course: Course): CourseSummary {
     category: course.category,
     difficulty: course.difficulty,
     interviewRelevanceLevel: course.interviewRelevanceLevel,
+    ...(searchKeywords.length > 0 ? { searchKeywords } : {}),
+    isPriority: hasCompleteUnlostContent(course),
   };
 }

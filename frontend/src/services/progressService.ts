@@ -1,14 +1,9 @@
 /**
  * Progress service.
  *
- * In demo mode, progress is stored in localStorage.
- * The shape is identical to what the API would return, making the
- * backend integration a drop-in replacement.
- *
- * localStorage keys:
- *   unlost:progress:courses    → Record<slug, UserCourseProgress>
- *   unlost:progress:skills     → Record<slug, UserSkillProgress>
- *   unlost:progress:dsa        → Record<slug, UserDSAProgress>
+ * - In static demo mode (VITE_USE_STATIC_DATA=true): stores progress in localStorage.
+ * - In backend API mode (VITE_USE_STATIC_DATA=false): persists authenticated
+ *   student progress in PostgreSQL via /api/v1/progress/*.
  */
 
 import type {
@@ -20,13 +15,13 @@ import type {
   UpdateDSAProgressPayload,
   ProgressStatus,
 } from '../types/progress.types';
-import { apiClient, USE_STATIC_DATA } from './api';
+import { apiClient, getStoredAuthToken, USE_STATIC_DATA } from './api';
 import { ALL_COURSES } from '../data/courses';
 import { ALL_DSA_TOPICS } from '../data/dsaTopics';
 import { ALL_SKILLS } from '../data/skills';
 import { statusToPercentage, nextProgressStatus as cycleProgressStatus } from '../utils/progressUtils';
 
-// ── localStorage helpers ──────────────────────────────────────────────────────
+// ── localStorage helpers (static demo mode only) ──────────────────────────────
 
 const STORAGE_KEYS = {
   courses: 'unlost:progress:courses',
@@ -47,10 +42,15 @@ function saveToStorage<T>(key: string, data: Record<string, T>): void {
   localStorage.setItem(key, JSON.stringify(data));
 }
 
+function hasAuthToken(): boolean {
+  return Boolean(getStoredAuthToken());
+}
+
 // ── Course Progress ───────────────────────────────────────────────────────────
 
 export async function getCourseProgress(): Promise<UserCourseProgress[]> {
   if (!USE_STATIC_DATA) {
+    if (!hasAuthToken()) return [];
     return apiClient.get<UserCourseProgress[]>('/progress/courses');
   }
   const stored = loadFromStorage<UserCourseProgress>(STORAGE_KEYS.courses);
@@ -82,9 +82,13 @@ export async function updateCourseProgress(
     status: nextStatus,
     progressPercentage: nextPercentage,
     notes: payload.notes ?? existing?.notes,
-    startedAt: existing?.startedAt ?? (nextStatus !== 'not_started' ? now : undefined),
+    startedAt: nextStatus === 'not_started' ? undefined : existing?.startedAt ?? now,
     completedAt:
-      nextStatus === 'completed' ? now : existing?.completedAt,
+      nextStatus === 'completed'
+        ? now
+        : nextStatus === 'not_started'
+          ? undefined
+          : existing?.completedAt,
     updatedAt: now,
   };
 
@@ -93,8 +97,19 @@ export async function updateCourseProgress(
   return updated;
 }
 
+export async function resetCourseProgress(slug: string): Promise<void> {
+  if (!USE_STATIC_DATA) {
+    await apiClient.delete(`/progress/courses/${slug}`);
+    return;
+  }
+  const stored = loadFromStorage<UserCourseProgress>(STORAGE_KEYS.courses);
+  delete stored[slug];
+  saveToStorage(STORAGE_KEYS.courses, stored);
+}
+
 export async function getSkillProgress(): Promise<UserSkillProgress[]> {
   if (!USE_STATIC_DATA) {
+    if (!hasAuthToken()) return [];
     return apiClient.get<UserSkillProgress[]>('/progress/skills');
   }
   const stored = loadFromStorage<UserSkillProgress>(STORAGE_KEYS.skills);
@@ -102,7 +117,7 @@ export async function getSkillProgress(): Promise<UserSkillProgress[]> {
 }
 
 /**
- * Cycle through progress states (reuses single source of truth in progressUtils):
+ * Cycle through progress states (single source of truth in progressUtils):
  * not_started → started → in_progress → completed → needs_review → in_progress
  */
 export function nextProgressStatus(current: ProgressStatus): ProgressStatus {
@@ -113,6 +128,7 @@ export function nextProgressStatus(current: ProgressStatus): ProgressStatus {
 
 export async function getDSAProgress(): Promise<UserDSAProgress[]> {
   if (!USE_STATIC_DATA) {
+    if (!hasAuthToken()) return [];
     return apiClient.get<UserDSAProgress[]>('/progress/dsa');
   }
   const stored = loadFromStorage<UserDSAProgress>(STORAGE_KEYS.dsa);
@@ -145,6 +161,16 @@ export async function updateDSAProgress(
   stored[slug] = updated;
   saveToStorage(STORAGE_KEYS.dsa, stored);
   return updated;
+}
+
+export async function resetDSAProgress(slug: string): Promise<void> {
+  if (!USE_STATIC_DATA) {
+    await apiClient.delete(`/progress/dsa/${slug}`);
+    return;
+  }
+  const stored = loadFromStorage<UserDSAProgress>(STORAGE_KEYS.dsa);
+  delete stored[slug];
+  saveToStorage(STORAGE_KEYS.dsa, stored);
 }
 
 // ── Progress Summary ──────────────────────────────────────────────────────────
@@ -185,7 +211,10 @@ export async function getProgressSummary(): Promise<ProgressSummary> {
       inProgress: inProgressCourses,
       started: startedCourses,
       needsReview: needsReviewCourses,
-      notStarted: Math.max(0, totalCourses - completedCourses - inProgressCourses - startedCourses - needsReviewCourses),
+      notStarted: Math.max(
+        0,
+        totalCourses - completedCourses - inProgressCourses - startedCourses - needsReviewCourses,
+      ),
       percentage: coursePercentage,
     },
     skills: {

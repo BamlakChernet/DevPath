@@ -26,7 +26,8 @@ import {
 import { PageContainer, PageError, PageLoader } from '@/components/common';
 import { Button, Separator } from '@/components/ui';
 import { getDSATopicBySlug, getDSATopicsOrdered } from '@/data/dsaTopics';
-import { getDSAProgress, updateDSAProgress } from '@/services/progressService';
+import { getDSAProgress, resetDSAProgress, updateDSAProgress } from '@/services/progressService';
+import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/utils/cn';
 import { DIFFICULTY_COLORS, formatDifficulty } from '@/utils/formatters';
 import { PROGRESS_COLORS, PROGRESS_LABELS, nextProgressStatus } from '@/utils/progressUtils';
@@ -56,9 +57,12 @@ export default function DSATopicPage() {
   const [progress, setProgress] = useState<UserDSAProgress | null>(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
+  const { isAuthenticated, isStaticMode } = useAuth();
+  const canPersist = isStaticMode || isAuthenticated;
 
   useEffect(() => {
-    if (!slug) {
+    if (!slug || !canPersist) {
+      setProgress(null);
       setLoading(false);
       return;
     }
@@ -70,17 +74,20 @@ export default function DSATopicPage() {
           setProgress(all.find((p) => p.dsaTopicSlug === slug) ?? null);
         }
       })
+      .catch(() => {
+        if (!cancelled) setProgress(null);
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, canPersist]);
 
   const applyUpdate = useCallback(
     async (payload: Parameters<typeof updateDSAProgress>[1]) => {
-      if (!slug) return;
+      if (!slug || !canPersist) return;
       setUpdating(true);
       try {
         const updated = await updateDSAProgress(slug, payload);
@@ -89,8 +96,19 @@ export default function DSATopicPage() {
         setUpdating(false);
       }
     },
-    [slug],
+    [slug, canPersist],
   );
+
+  const handleReset = useCallback(async () => {
+    if (!slug || !canPersist) return;
+    setUpdating(true);
+    try {
+      await resetDSAProgress(slug);
+      setProgress(null);
+    } finally {
+      setUpdating(false);
+    }
+  }, [slug, canPersist]);
 
   const handleCycleStatus = useCallback(() => {
     const current: ProgressStatus = progress?.status ?? 'not_started';
@@ -207,53 +225,68 @@ export default function DSATopicPage() {
                 </span>
               </div>
 
-              {/* Problems solved counter */}
-              <div className="flex items-center justify-between rounded-md bg-muted/50 px-3 py-2">
-                <span className="text-xs text-muted-foreground">Problems solved</span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => adjustSolved(-1)}
-                    disabled={updating || (progress?.problemsSolved ?? 0) === 0}
-                    className="flex h-6 w-6 items-center justify-center rounded border border-border bg-background text-foreground hover:bg-muted disabled:opacity-40"
-                    aria-label="Decrease problems solved"
-                  >
-                    <Minus className="h-3 w-3" aria-hidden="true" />
-                  </button>
-                  <span className="min-w-[1.5rem] text-center text-sm font-bold text-foreground">
-                    {progress?.problemsSolved ?? 0}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => adjustSolved(1)}
+              {canPersist ? (
+                <>
+                  {/* Problems solved counter */}
+                  <div className="flex items-center justify-between rounded-md bg-muted/50 px-3 py-2">
+                    <span className="text-xs text-muted-foreground">Problems solved</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => adjustSolved(-1)}
+                        disabled={updating || (progress?.problemsSolved ?? 0) === 0}
+                        className="flex h-6 w-6 items-center justify-center rounded border border-border bg-background text-foreground hover:bg-muted disabled:opacity-40"
+                        aria-label="Decrease problems solved"
+                      >
+                        <Minus className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                      <span className="min-w-[1.5rem] text-center text-sm font-bold text-foreground">
+                        {progress?.problemsSolved ?? 0}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => adjustSolved(1)}
+                        disabled={updating}
+                        className="flex h-6 w-6 items-center justify-center rounded border border-border bg-background text-foreground hover:bg-muted disabled:opacity-40"
+                        aria-label="Increase problems solved"
+                      >
+                        <Plus className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <Button
+                    onClick={handleCycleStatus}
                     disabled={updating}
-                    className="flex h-6 w-6 items-center justify-center rounded border border-border bg-background text-foreground hover:bg-muted disabled:opacity-40"
-                    aria-label="Increase problems solved"
+                    size="sm"
+                    className="w-full"
+                    variant={status === 'completed' ? 'outline' : 'default'}
                   >
-                    <Plus className="h-3 w-3" aria-hidden="true" />
-                  </button>
+                    {updating ? 'Updating…' : NEXT_LABEL[status]}
+                  </Button>
+
+                  {status !== 'not_started' && (
+                    <button
+                      type="button"
+                      onClick={() => void handleReset()}
+                      disabled={updating}
+                      className="w-full text-center text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Reset to Not Started
+                    </button>
+                  )}
+                </>
+              ) : (
+                <div className="space-y-2">
+                  <Button asChild size="sm" className="w-full">
+                    <Link to="/login" state={{ from: `/dsa/${topic.slug}` }}>
+                      Sign in to save progress
+                    </Link>
+                  </Button>
+                  <p className="text-center text-[11px] text-muted-foreground">
+                    Track problems solved across sessions
+                  </p>
                 </div>
-              </div>
-
-              <Button
-                onClick={handleCycleStatus}
-                disabled={updating}
-                size="sm"
-                className="w-full"
-                variant={status === 'completed' ? 'outline' : 'default'}
-              >
-                {updating ? 'Updating…' : NEXT_LABEL[status]}
-              </Button>
-
-              {status !== 'not_started' && (
-                <button
-                  type="button"
-                  onClick={() => void applyUpdate({ status: 'not_started', needsReview: false })}
-                  disabled={updating}
-                  className="w-full text-center text-xs text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Reset to Not Started
-                </button>
               )}
             </div>
           </div>

@@ -52,6 +52,7 @@ export interface ProgressSummary {
     completed: number;
     inProgress: number;
     started: number;
+    needsReview?: number;
     notStarted: number;
     percentage: number;
   };
@@ -254,6 +255,41 @@ export interface RoadmapResult {
   params: RoadmapQueryParams;
   phases: RoadmapPhase[];
   totalEstimatedWeeks: number;
+}
+
+// ── Auth / Users ──────────────────────────────────────────────────────────────
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  academicYear: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthResponse {
+  user: UserProfile;
+  token: string;
+}
+
+export interface DashboardYearBreakdown {
+  year: number;
+  total: number;
+  completed: number;
+  active: number;
+  percentage: number;
+}
+
+export interface DashboardResponse {
+  summary: ProgressSummary;
+  courseProgress: UserCourseProgress[];
+  dsaProgress: UserDSAProgress[];
+  needsReviewCount: number;
+  totalProblemsSolved: number;
+  yearBreakdown: DashboardYearBreakdown[];
+  suggestedCourses: CourseSummary[];
+  nextDSATopic: DSATopicSummary | null;
 }
 
 // ── AI ────────────────────────────────────────────────────────────────────────

@@ -23,6 +23,7 @@ import { PageContainer, PageError, PageLoader } from '@/components/common';
 import { Button, Progress } from '@/components/ui';
 import { getDSATopicsOrdered } from '@/data/dsaTopics';
 import { getDSAProgress } from '@/services/progressService';
+import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/utils/cn';
 import { DIFFICULTY_COLORS, formatDifficulty } from '@/utils/formatters';
 import { PROGRESS_COLORS, PROGRESS_LABELS } from '@/utils/progressUtils';
@@ -70,9 +71,17 @@ export default function DSAPage() {
   const [error, setError] = useState<string | null>(null);
   const [difficultyFilter, setDifficultyFilter] = useState<DSADifficulty | undefined>(undefined);
   const [guideOpen, setGuideOpen] = useState(true);
+  const { isAuthenticated, isStaticMode } = useAuth();
+  const canPersist = isStaticMode || isAuthenticated;
 
   useEffect(() => {
+    if (!canPersist) {
+      setProgressList([]);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
+    setLoading(true);
     getDSAProgress()
       .then((data) => {
         if (!cancelled) setProgressList(data);
@@ -88,7 +97,7 @@ export default function DSAPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [canPersist]);
 
   const progressBySlug = useMemo(
     () => new Map(progressList.map((p) => [p.dsaTopicSlug, p])),

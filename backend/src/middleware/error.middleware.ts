@@ -43,6 +43,30 @@ export function errorMiddleware(
     return;
   }
 
+  // Handle malformed JSON request bodies
+  if (err instanceof SyntaxError && 'status' in err && (err as { status?: number }).status === 400) {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: 'INVALID_JSON',
+        message: 'Invalid JSON in request body.',
+      },
+    });
+    return;
+  }
+
+  // Handle CORS rejections explicitly
+  if (err.message.includes('not allowed by CORS policy')) {
+    res.status(403).json({
+      success: false,
+      error: {
+        code: 'CORS_FORBIDDEN',
+        message: 'Origin not allowed.',
+      },
+    });
+    return;
+  }
+
   // Unexpected error
   console.error('[UNLOST ERROR]', err);
   res.status(500).json({

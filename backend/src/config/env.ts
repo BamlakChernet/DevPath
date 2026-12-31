@@ -1,25 +1,31 @@
 import dotenv from 'dotenv';
+import path from 'path';
 
+// Load backend/.env when present (falls back to root process env)
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config();
 
-function requireEnv(key: string): string {
+function optionalEnv(key: string, defaultValue: string): string {
   const value = process.env[key];
-  if (!value) {
-    throw new Error(`Missing required environment variable: ${key}`);
-  }
-  return value;
+  return value && value.length > 0 ? value : defaultValue;
 }
 
-function optionalEnv(key: string, defaultValue: string): string {
-  return process.env[key] ?? defaultValue;
+const nodeEnv = optionalEnv('NODE_ENV', 'development');
+const rawJwtSecret = process.env['JWT_SECRET'];
+
+if (nodeEnv === 'production' && (!rawJwtSecret || rawJwtSecret.length < 32)) {
+  throw new Error('JWT_SECRET must be set to a secure string of at least 32 characters in production.');
 }
 
 export const config = {
   port: parseInt(optionalEnv('PORT', '3001'), 10),
-  nodeEnv: optionalEnv('NODE_ENV', 'development'),
-  allowedOrigins: optionalEnv('ALLOWED_ORIGINS', 'http://localhost:5173').split(','),
+  nodeEnv,
+  allowedOrigins: optionalEnv('ALLOWED_ORIGINS', 'http://localhost:5173,http://localhost:4173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
 
-  // Database — optional until DB is set up
+  // Database
   databaseUrl: process.env['DATABASE_URL'],
 
   // Supabase — optional
@@ -27,8 +33,10 @@ export const config = {
   supabaseServiceRoleKey: process.env['SUPABASE_SERVICE_ROLE_KEY'],
 
   // Auth
-  jwtSecret: optionalEnv('JWT_SECRET', 'dev-secret-change-in-production'),
+  jwtSecret: rawJwtSecret && rawJwtSecret.length > 0 ? rawJwtSecret : 'dev-only-jwt-secret-change-me-in-production',
   jwtExpiresIn: optionalEnv('JWT_EXPIRES_IN', '7d'),
+  authRateLimitWindowMs: parseInt(optionalEnv('AUTH_RATE_LIMIT_WINDOW_MS', String(15 * 60 * 1000)), 10),
+  authRateLimitMax: parseInt(optionalEnv('AUTH_RATE_LIMIT_MAX', '30'), 10),
 
   // AI
   aiProvider: optionalEnv('AI_PROVIDER', 'mock') as 'openai' | 'anthropic' | 'mock',

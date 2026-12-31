@@ -1,9 +1,10 @@
 /**
  * DashboardPage — Real Student Progress Dashboard
  *
- * Reads actual course and DSA progress from localStorage via progressService.
- * Shows zero fake statistics — if nothing is tracked yet, guides the student
- * clearly toward their first actions.
+ * - In backend API mode (VITE_USE_STATIC_DATA=false): loads authenticated
+ *   student stats and recommendations from GET /api/v1/dashboard (PostgreSQL).
+ * - In static demo mode (VITE_USE_STATIC_DATA=true): computes the same real
+ *   statistics from localStorage with zero fake data.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -16,14 +17,17 @@ import {
   Clock,
   Code2,
   Compass,
+  LogIn,
   Map as MapIcon,
   PlayCircle,
 } from 'lucide-react';
 import { PageContainer, PageError, PageLoader } from '@/components/common';
 import { Button, Progress } from '@/components/ui';
+import { useAuth } from '@/context/AuthContext';
 import { ALL_COURSES, getCourseBySlug } from '@/data/courses';
 import { getPrerequisites } from '@/data/courseRelationships';
 import { getDSATopicsOrdered } from '@/data/dsaTopics';
+import { getDashboardData, type DashboardResponse } from '@/services/dashboardService';
 import {
   getCourseProgress,
   getDSAProgress,
@@ -36,6 +40,9 @@ import type { Course } from '@/types/course.types';
 import type { ProgressSummary, UserCourseProgress, UserDSAProgress } from '@/types/progress.types';
 
 export default function DashboardPage() {
+  const { user, isAuthenticated, isStaticMode, loading: authLoading } = useAuth();
+
+  const [apiDashboard, setApiDashboard] = useState<DashboardResponse | null>(null);
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [courseProgress, setCourseProgress] = useState<UserCourseProgress[]>([]);
   const [dsaProgress, setDsaProgress] = useState<UserDSAProgress[]>([]);
@@ -43,27 +50,56 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (authLoading) return;
+
+    if (!isStaticMode && !isAuthenticated) {
+      setLoading(false);
+      return;
+    }
+
     let cancelled = false;
-    Promise.all([getProgressSummary(), getCourseProgress(), getDSAProgress()])
-      .then(([sum, cp, dp]) => {
-        if (cancelled) return;
-        setSummary(sum);
-        setCourseProgress(cp);
-        setDsaProgress(dp);
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load dashboard data.');
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    setLoading(true);
+    setError(null);
+
+    if (!isStaticMode && isAuthenticated) {
+      getDashboardData()
+        .then((data) => {
+          if (cancelled) return;
+          setApiDashboard(data);
+          setSummary(data.summary);
+          setCourseProgress(data.courseProgress);
+          setDsaProgress(data.dsaProgress);
+        })
+        .catch((err: unknown) => {
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : 'Failed to load dashboard data.');
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    } else {
+      Promise.all([getProgressSummary(), getCourseProgress(), getDSAProgress()])
+        .then(([sum, cp, dp]) => {
+          if (cancelled) return;
+          setSummary(sum);
+          setCourseProgress(cp);
+          setDsaProgress(dp);
+        })
+        .catch((err: unknown) => {
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : 'Failed to load dashboard data.');
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    }
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isStaticMode, isAuthenticated, authLoading]);
 
   const dsaTopics = useMemo(() => getDSATopicsOrdered(), []);
 
@@ -88,17 +124,23 @@ export default function DashboardPage() {
   );
 
   const needsReviewCount = useMemo(
-    () => courseProgress.filter((p) => p.status === 'needs_review').length,
-    [courseProgress],
+    () =>
+      apiDashboard
+        ? apiDashboard.needsReviewCount
+        : courseProgress.filter((p) => p.status === 'needs_review').length,
+    [apiDashboard, courseProgress],
   );
 
   const totalProblemsSolved = useMemo(
-    () => dsaProgress.reduce((sum, p) => sum + p.problemsSolved, 0),
-    [dsaProgress],
+    () =>
+      apiDashboard
+        ? apiDashboard.totalProblemsSolved
+        : dsaProgress.reduce((sum, p) => sum + p.problemsSolved, 0),
+    [apiDashboard, dsaProgress],
   );
 
-  // Real progress per academic year
   const yearBreakdown = useMemo(() => {
+    if (apiDashboard) return apiDashboard.yearBreakdown;
     const years = Array.from(
       new Set(ALL_COURSES.map((c) => c.academicYear).filter((y): y is number => y !== undefined)),
     ).sort((a, b) => a - b);
@@ -115,10 +157,11 @@ export default function DashboardPage() {
       const percentage = courses.length > 0 ? Math.round((completed / courses.length) * 100) : 0;
       return { year: yr, total: courses.length, completed, active, percentage };
     });
-  }, [progressBySlug]);
+  }, [apiDashboard, progressBySlug]);
 
-  // Suggest real next courses based on completed prerequisites
   const suggestedCourses = useMemo(() => {
+    if (apiDashboard) return apiDashboard.suggestedCourses;
+
     const completedSet = new Set(
       courseProgress.filter((p) => p.status === 'completed').map((p) => p.courseSlug),
     );
@@ -135,31 +178,63 @@ export default function DashboardPage() {
 
     if (ready.length > 0) return ready.slice(0, 3);
 
-    // Fallback: core starter courses not yet completed
     const starters = ['fundamentals-of-programming', 'database', 'data-structures-algorithms']
       .map((slug) => getCourseBySlug(slug))
       .filter((c): c is Course => !!c && !completedSet.has(c.slug));
 
     return starters.length > 0 ? starters : notCompleted.slice(0, 3);
-  }, [courseProgress, progressBySlug]);
+  }, [apiDashboard, courseProgress, progressBySlug]);
 
   const nextDSATopic = useMemo(() => {
+    if (apiDashboard) return apiDashboard.nextDSATopic;
     const dsaMap = new Map(dsaProgress.map((p) => [p.dsaTopicSlug, p.status]));
     return dsaTopics.find((t) => dsaMap.get(t.slug) !== 'completed') ?? dsaTopics[0];
-  }, [dsaProgress, dsaTopics]);
+  }, [apiDashboard, dsaProgress, dsaTopics]);
 
-  if (loading) return <PageLoader message="Loading your dashboard…" />;
+  if (authLoading || loading) return <PageLoader message="Loading your dashboard…" />;
+
+  // Friendly sign-in wall when backend API mode is active and user is logged out
+  if (!isStaticMode && !isAuthenticated) {
+    return (
+      <PageContainer
+        title="Your Dashboard"
+        description="Sign in to track your course progress, DSA topics, and personalized next steps."
+      >
+        <div className="mx-auto max-w-lg rounded-xl border border-border bg-card p-8 text-center space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600" aria-hidden="true">
+            <LogIn className="h-6 w-6" />
+          </div>
+          <h2 className="text-lg font-bold text-foreground">Sign in to view your progress</h2>
+          <p className="text-sm text-muted-foreground">
+            Your course completion, review items, and DSA problems solved are securely stored in your UNLOST account.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+            <Button asChild>
+              <Link to="/login" state={{ from: '/dashboard' }}>Sign In</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/register">Create Account</Link>
+            </Button>
+          </div>
+        </div>
+      </PageContainer>
+    );
+  }
+
   if (error || !summary) return <PageError message={error ?? 'Failed to load dashboard.'} />;
 
-  // Overall progress across tracked MVP areas (Courses + DSA)
   const overallCourseAndDSA = Math.round(
     (summary.courses.percentage + summary.dsa.percentage) / 2,
   );
 
   return (
     <PageContainer
-      title="Your Dashboard"
-      description="Track your real progress across university courses and DSA preparation — saved locally in your browser."
+      title={user ? `Welcome back, ${user.name.split(' ')[0]}` : 'Your Dashboard'}
+      description={
+        isStaticMode
+          ? 'Track your real progress across university courses and DSA preparation — saved locally in your browser.'
+          : 'Your real progress across university courses and DSA preparation — synced to PostgreSQL.'
+      }
     >
       {/* Getting started banner when no activity yet */}
       {!hasActivity && (
@@ -177,7 +252,7 @@ export default function DashboardPage() {
                   No progress tracked yet
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Open any course or DSA topic and update your status — your progress will appear here automatically and persist across page reloads.
+                  Open any course or DSA topic and update your status — your progress will appear here automatically.
                 </p>
               </div>
             </div>
@@ -264,7 +339,6 @@ export default function DashboardPage() {
 
       {/* Main grid */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        {/* Left column */}
         <div className="space-y-8 lg:col-span-2">
           {/* Progress by academic year */}
           <section className="rounded-xl border border-border bg-card p-6" aria-labelledby="year-progress-heading">
@@ -357,7 +431,7 @@ export default function DashboardPage() {
           </section>
         </div>
 
-        {/* Sidebar: Next Steps */}
+        {/* Sidebar */}
         <div className="space-y-6">
           <section className="rounded-xl border border-brand-200 bg-brand-50/50 p-5" aria-labelledby="next-steps-heading">
             <h2 id="next-steps-heading" className="mb-1 text-base font-bold text-foreground">
@@ -406,7 +480,6 @@ export default function DashboardPage() {
             )}
           </section>
 
-          {/* Quick links */}
           <section className="rounded-xl border border-border bg-card p-5 space-y-2.5" aria-labelledby="quick-links-heading">
             <h2 id="quick-links-heading" className="mb-2 text-sm font-bold text-foreground">
               Explore UNLOST
@@ -434,7 +507,9 @@ export default function DashboardPage() {
       </div>
 
       <p className="mt-8 text-xs text-muted-foreground">
-        Progress is stored locally in your browser (static MVP mode — no account required). Clearing browser storage resets your progress.
+        {isStaticMode
+          ? 'Progress is stored locally in your browser (static demo mode — no account required).'
+          : 'Progress is stored securely in PostgreSQL and synced to your account.'}
       </p>
     </PageContainer>
   );

@@ -13,10 +13,11 @@ import { useState, useEffect, useCallback } from 'react';
 import type { Course, CourseSummary } from '../types/course.types';
 import type { ProgressStatus, UserCourseProgress } from '../types/progress.types';
 import { getCourse } from '../services/coursesService';
-import { getCourseProgress, updateCourseProgress, nextProgressStatus } from '../services/progressService';
+import { getCourseProgress, updateCourseProgress, resetCourseProgress, nextProgressStatus } from '../services/progressService';
 import { getRelationshipsForCourse } from '../data/courseRelationships';
 import { getCourseBySlug } from '../data/courses';
 import { statusToPercentage } from '../utils/progressUtils';
+import { useAuth } from '../context/AuthContext';
 
 export interface CourseRelationshipGroups {
   prerequisites: CourseSummary[];
@@ -50,6 +51,8 @@ export function useCourseDetail(slug: string | undefined): UseCourseDetailResult
   const [error, setError] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
   const [tick, setTick] = useState(0);
+  const { isAuthenticated, isStaticMode } = useAuth();
+  const canPersist = isStaticMode || isAuthenticated;
 
   const refetch = useCallback(() => setTick((t) => t + 1), []);
 
@@ -66,7 +69,7 @@ export function useCourseDetail(slug: string | undefined): UseCourseDetailResult
 
     Promise.all([
       getCourse(slug),
-      getCourseProgress(),
+      canPersist ? getCourseProgress().catch(() => []) : Promise.resolve([]),
     ])
       .then(([courseData, allProgress]) => {
         if (cancelled) return;
@@ -135,10 +138,10 @@ export function useCourseDetail(slug: string | undefined): UseCourseDetailResult
       });
 
     return () => { cancelled = true; };
-  }, [slug, tick]);
+  }, [slug, tick, canPersist]);
 
   const cycleProgress = useCallback(async () => {
-    if (!slug) return;
+    if (!slug || !canPersist) return;
     const currentStatus: ProgressStatus = progress?.status ?? 'not_started';
     const nextStatus = nextProgressStatus(currentStatus);
     setUpdating(true);
@@ -149,27 +152,32 @@ export function useCourseDetail(slug: string | undefined): UseCourseDetailResult
       });
       setProgress(updated);
     } catch {
-      // silently fail — progress is non-critical
+      // ignore — error state handled by auth expiration listener
     } finally {
       setUpdating(false);
     }
-  }, [slug, progress]);
+  }, [slug, progress, canPersist]);
 
   const setStatus = useCallback(async (status: ProgressStatus) => {
-    if (!slug) return;
+    if (!slug || !canPersist) return;
     setUpdating(true);
     try {
-      const updated = await updateCourseProgress(slug, {
-        status,
-        progressPercentage: statusToPercentage(status),
-      });
-      setProgress(updated);
+      if (status === 'not_started') {
+        await resetCourseProgress(slug);
+        setProgress(null);
+      } else {
+        const updated = await updateCourseProgress(slug, {
+          status,
+          progressPercentage: statusToPercentage(status),
+        });
+        setProgress(updated);
+      }
     } catch {
-      // silently fail — progress is non-critical
+      // ignore — error state handled by auth expiration listener
     } finally {
       setUpdating(false);
     }
-  }, [slug]);
+  }, [slug, canPersist]);
 
   return { course, relationships, progress, loading, error, updating, cycleProgress, setStatus, refetch };
 }

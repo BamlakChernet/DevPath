@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, BookOpen, Map, Briefcase, Code2, LayoutDashboard } from 'lucide-react';
+import { Menu, X, BookOpen, Map, Briefcase, Code2, LayoutDashboard, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/utils/cn';
 
 interface NavItem {
@@ -24,6 +25,7 @@ const NAV_ITEMS: NavItem[] = [
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { user, isAuthenticated, isStaticMode } = useAuth();
 
   // Close mobile nav on route change
   const handleNavClick = () => setMobileOpen(false);
@@ -66,10 +68,26 @@ export function Header() {
             ))}
           </nav>
 
-          {/* Desktop CTA */}
+          {/* Desktop CTA / Auth */}
           <div className="hidden md:flex items-center gap-2">
+            {!isStaticMode && (
+              isAuthenticated && user ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/profile">
+                    <User className="h-3.5 w-3.5" aria-hidden="true" />
+                    {user.name.split(' ')[0]}
+                  </Link>
+                </Button>
+              ) : (
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/login">Sign In</Link>
+                </Button>
+              )
+            )}
             <Button asChild size="sm">
-              <Link to="/onboarding">Get Started</Link>
+              <Link to={isAuthenticated ? '/dashboard' : '/onboarding'}>
+                {isAuthenticated ? 'Dashboard' : 'Get Started'}
+              </Link>
             </Button>
           </div>
 
@@ -119,7 +137,21 @@ export function Header() {
               );
             })}
 
-            <div className="pt-2 pb-1 border-t border-border mt-1">
+            <div className="pt-2 pb-1 border-t border-border mt-1 flex flex-col gap-2">
+              {!isStaticMode && (
+                isAuthenticated && user ? (
+                  <Button asChild variant="outline" className="w-full" size="sm" onClick={handleNavClick}>
+                    <Link to="/profile">
+                      <User className="h-3.5 w-3.5" aria-hidden="true" />
+                      {user.name}
+                    </Link>
+                  </Button>
+                ) : (
+                  <Button asChild variant="outline" className="w-full" size="sm" onClick={handleNavClick}>
+                    <Link to="/login">Sign In</Link>
+                  </Button>
+                )
+              )}
               <Button asChild className="w-full" size="sm" onClick={handleNavClick}>
                 <Link to="/onboarding">Get Started</Link>
               </Button>

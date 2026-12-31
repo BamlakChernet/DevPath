@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/utils/cn';
 
 const PUBLIC_NAV = [
@@ -16,6 +17,7 @@ const PUBLIC_NAV = [
  */
 export function PublicHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, isAuthenticated, isStaticMode } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -49,8 +51,24 @@ export function PublicHeader() {
 
           {/* CTA */}
           <div className="hidden sm:flex items-center gap-2">
+            {!isStaticMode && (
+              isAuthenticated && user ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/profile">
+                    <User className="h-3.5 w-3.5" aria-hidden="true" />
+                    {user.name.split(' ')[0]}
+                  </Link>
+                </Button>
+              ) : (
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/login">Sign In</Link>
+                </Button>
+              )
+            )}
             <Button asChild size="sm">
-              <Link to="/onboarding">Get Started</Link>
+              <Link to={isAuthenticated ? '/dashboard' : '/onboarding'}>
+                {isAuthenticated ? 'Dashboard' : 'Get Started'}
+              </Link>
             </Button>
           </div>
 
@@ -83,7 +101,18 @@ export function PublicHeader() {
                 {item.label}
               </Link>
             ))}
-            <div className="pt-2 border-t border-border mt-1">
+            <div className="pt-2 border-t border-border mt-1 flex flex-col gap-2">
+              {!isStaticMode && (
+                isAuthenticated && user ? (
+                  <Button asChild variant="outline" className="w-full" size="sm" onClick={() => setMobileOpen(false)}>
+                    <Link to="/profile">Profile ({user.name})</Link>
+                  </Button>
+                ) : (
+                  <Button asChild variant="outline" className="w-full" size="sm" onClick={() => setMobileOpen(false)}>
+                    <Link to="/login">Sign In</Link>
+                  </Button>
+                )
+              )}
               <Button asChild className="w-full" size="sm" onClick={() => setMobileOpen(false)}>
                 <Link to="/onboarding">Get Started</Link>
               </Button>
