@@ -37,7 +37,7 @@ export function errorMiddleware(
       error: {
         code: err.code,
         message: err.message,
-        details: err.details,
+        ...(err.details ? { details: err.details } : {}),
       },
     });
     return;

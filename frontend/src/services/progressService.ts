@@ -116,6 +116,47 @@ export async function getSkillProgress(): Promise<UserSkillProgress[]> {
   return Object.values(stored);
 }
 
+export async function updateSkillProgress(
+  slug: string,
+  payload: { status?: ProgressStatus; progressPercentage?: number },
+): Promise<UserSkillProgress> {
+  if (!USE_STATIC_DATA) {
+    return apiClient.patch<UserSkillProgress>(`/progress/skills/${slug}`, payload);
+  }
+
+  const stored = loadFromStorage<UserSkillProgress>(STORAGE_KEYS.skills);
+  const existing = stored[slug];
+  const now = new Date().toISOString();
+  const nextStatus = payload.status ?? existing?.status ?? 'not_started';
+  const nextPercentage =
+    payload.progressPercentage ??
+    (payload.status !== undefined
+      ? statusToPercentage(nextStatus)
+      : existing?.progressPercentage ?? statusToPercentage(nextStatus));
+
+  const updated: UserSkillProgress = {
+    skillId: slug,
+    skillSlug: slug,
+    status: nextStatus,
+    progressPercentage: nextPercentage,
+    updatedAt: now,
+  };
+
+  stored[slug] = updated;
+  saveToStorage(STORAGE_KEYS.skills, stored);
+  return updated;
+}
+
+export async function resetSkillProgress(slug: string): Promise<void> {
+  if (!USE_STATIC_DATA) {
+    await apiClient.delete(`/progress/skills/${slug}`);
+    return;
+  }
+  const stored = loadFromStorage<UserSkillProgress>(STORAGE_KEYS.skills);
+  delete stored[slug];
+  saveToStorage(STORAGE_KEYS.skills, stored);
+}
+
 /**
  * Cycle through progress states (single source of truth in progressUtils):
  * not_started → started → in_progress → completed → needs_review → in_progress

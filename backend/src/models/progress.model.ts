@@ -244,3 +244,13 @@ export async function upsertSkillProgress(input: {
   );
   return mapSkillProgress(rows[0]);
 }
+
+export async function deleteSkillProgress(userId: string, skillSlug: string): Promise<boolean> {
+  const rows = await query<{ skill_slug: string }>(
+    `DELETE FROM skill_progress
+     WHERE user_id = $1 AND skill_slug = $2
+     RETURNING skill_slug`,
+    [userId, skillSlug],
+  );
+  return rows.length > 0;
+}

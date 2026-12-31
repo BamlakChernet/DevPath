@@ -1,8 +1,7 @@
 /**
  * CareersPage — Career Explorer
  *
- * Shows all Software Engineering career paths from static seed data,
- * linked bidirectionally with university courses via COURSE_CAREER_MAP.
+ * Uses useCareers() hook (backend API or static seed data mode).
  */
 
 import { useMemo, useState } from 'react';
@@ -19,9 +18,10 @@ import {
   Server,
   Smartphone,
 } from 'lucide-react';
-import { PageContainer } from '@/components/common';
-import { ALL_CAREERS } from '@/data/careers';
+import { PageContainer, PageError, PageLoader } from '@/components/common';
 import { getCourseSlugsForCareer } from '@/data/courseCareerMap';
+import { getSkillSlugsForCareer } from '@/data/careerSkillsMap';
+import { useCareers } from '@/hooks/useCareers';
 import { cn } from '@/utils/cn';
 import { formatDemandLevel } from '@/utils/formatters';
 import type { DemandLevel } from '@/types/career.types';
@@ -50,24 +50,27 @@ const DEMAND_FILTERS: { label: string; value: DemandLevel | undefined }[] = [
 ];
 
 export default function CareersPage() {
+  const { careers, loading, error } = useCareers();
   const [selectedDemand, setSelectedDemand] = useState<DemandLevel | undefined>(undefined);
 
   const filteredCareers = useMemo(
     () =>
       selectedDemand
-        ? ALL_CAREERS.filter((c) => c.demandLevel === selectedDemand)
-        : ALL_CAREERS,
-    [selectedDemand],
+        ? careers.filter((c) => c.demandLevel === selectedDemand)
+        : careers,
+    [careers, selectedDemand],
   );
+
+  if (loading) return <PageLoader message="Loading career paths…" />;
+  if (error) return <PageError message={error} />;
 
   return (
     <PageContainer
       title="Career Paths"
-      description="Explore Software Engineering career paths and see which university courses, technologies, and interview topics support each role."
+      description="Explore Software Engineering career paths and see which university courses, skills, and interview topics support each role."
     >
-      {/* Educational data notice */}
       <div className="mb-6 rounded-lg border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
-        These career profiles are educational sample data showing general Software Engineering paths — not claims about any specific company&apos;s hiring requirements.
+        These career profiles are educational guidance showing general Software Engineering paths — not claims about any specific company&apos;s hiring requirements.
       </div>
 
       {/* Filter pills */}
@@ -90,7 +93,7 @@ export default function CareersPage() {
         ))}
 
         <span className="ml-auto text-xs text-muted-foreground">
-          Showing {filteredCareers.length} of {ALL_CAREERS.length} career paths
+          Showing {filteredCareers.length} of {careers.length} career paths
         </span>
       </div>
 
@@ -99,6 +102,7 @@ export default function CareersPage() {
         {filteredCareers.map((career) => {
           const Icon: LucideIcon = (career.icon ? CAREER_ICONS[career.icon] : undefined) ?? Code2;
           const courseCount = getCourseSlugsForCareer(career.slug).length;
+          const skillCount = getSkillSlugsForCareer(career.slug).length;
 
           return (
             <li key={career.slug}>
@@ -136,28 +140,9 @@ export default function CareersPage() {
                   </p>
                 )}
 
-                {/* Technologies preview */}
-                {career.technologies.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {career.technologies.slice(0, 4).map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                    {career.technologies.length > 4 && (
-                      <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                        +{career.technologies.length - 4}
-                      </span>
-                    )}
-                  </div>
-                )}
-
                 <div className="mt-5 flex items-center justify-between border-t border-border pt-3 text-xs">
                   <span className="text-muted-foreground">
-                    {courseCount} linked course{courseCount === 1 ? '' : 's'}
+                    {courseCount} course{courseCount === 1 ? '' : 's'} · {skillCount} skill{skillCount === 1 ? '' : 's'}
                   </span>
                   <span className="inline-flex items-center gap-1 font-medium text-brand-600 group-hover:text-brand-700">
                     Explore path

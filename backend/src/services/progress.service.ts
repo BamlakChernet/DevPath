@@ -12,6 +12,7 @@ import { STATIC_SKILLS } from '../data/static-skills';
 import {
   deleteCourseProgress as deleteCourseProgressRow,
   deleteDSAProgress as deleteDSAProgressRow,
+  deleteSkillProgress as deleteSkillProgressRow,
   getCourseProgressByUser,
   getDSAProgressByUser,
   getSingleCourseProgress,
@@ -145,6 +146,17 @@ export async function updateSkillProgress(
     status: nextStatus,
     progressPercentage: nextPercentage,
   });
+}
+
+export async function resetSkillProgress(
+  userId: string,
+  slug: string,
+): Promise<{ reset: boolean; skillSlug: string }> {
+  if (!VALID_SKILL_SLUGS.has(slug)) {
+    throw new NotFoundError(`Skill not found: ${slug}`);
+  }
+  const reset = await deleteSkillProgressRow(userId, slug);
+  return { reset, skillSlug: slug };
 }
 
 // ── DSA Progress ──────────────────────────────────────────────────────────────

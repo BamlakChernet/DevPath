@@ -71,6 +71,18 @@ export async function updateSkillProgress(req: Request, res: Response, next: Nex
   }
 }
 
+export async function resetSkillProgress(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await ProgressService.resetSkillProgress(
+      req.userId!,
+      req.params['slug'] ?? '',
+    );
+    res.json({ success: true, data: result });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function getDSAProgress(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const progress = await ProgressService.getDSAProgress(req.userId!);

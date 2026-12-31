@@ -11,7 +11,7 @@ export function validate(schema: ZodSchema) {
     const result = schema.safeParse(req.body);
     if (!result.success) {
       const details: Record<string, string> = {};
-      result.error.errors.forEach((e) => {
+      result.error.issues.forEach((e) => {
         details[e.path.join('.') || 'body'] = e.message;
       });
       return next(new ValidationError('Validation failed', details));

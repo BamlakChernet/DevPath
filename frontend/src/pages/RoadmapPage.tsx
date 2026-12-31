@@ -20,6 +20,20 @@ import { ArrowLeft, ArrowRight, GitBranch, List, Map as MapIcon, X } from 'lucid
 import { PageContainer, PageError, PageLoader } from '@/components/common';
 import { Badge, Button } from '@/components/ui';
 import { RoadmapCourseNode, type RoadmapCourseNodeData } from '@/features/roadmap';
+import type { NodeProps } from 'reactflow';
+
+function ColumnHeaderNode({ data }: NodeProps<{ label: string; colorClass: string }>) {
+  return (
+    <div
+      className={cn(
+        'w-[228px] rounded-md border border-border bg-card/95 px-3 py-1.5 text-center text-[11px] font-bold uppercase tracking-wider shadow-sm pointer-events-none select-none',
+        data.colorClass,
+      )}
+    >
+      {data.label}
+    </div>
+  );
+}
 import { ALL_COURSES, getCourseBySlug } from '@/data/courses';
 import { getRelationshipsForCourse } from '@/data/courseRelationships';
 import { useCourseGraph } from '@/hooks/useCourses';
@@ -31,7 +45,7 @@ import { PROGRESS_COLORS, PROGRESS_LABELS } from '@/utils/progressUtils';
 import type { Course, RelationshipType } from '@/types/course.types';
 import type { ProgressStatus } from '@/types/progress.types';
 
-const NODE_TYPES = { courseNode: RoadmapCourseNode };
+const NODE_TYPES = { courseNode: RoadmapCourseNode, columnHeader: ColumnHeaderNode };
 
 const EDGE_TYPES_LIST: RelationshipType[] = [
   'prerequisite',
@@ -82,7 +96,9 @@ export default function RoadmapPage() {
   const [activeEdgeTypes, setActiveEdgeTypes] = useState<Set<RelationshipType>>(
     () => new Set(EDGE_TYPES_LIST),
   );
-  const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
+  const [viewMode, setViewMode] = useState<'map' | 'list'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'map',
+  );
 
   useEffect(() => {
     const param = searchParams.get('course');
@@ -141,7 +157,7 @@ export default function RoadmapPage() {
     return set;
   }, [graph, selectedSlug, activeEdgeTypes]);
 
-  const nodes: Node<RoadmapCourseNodeData>[] = useMemo(() => {
+  const nodes: Node[] = useMemo(() => {
     if (!graph) return [];
 
     const byYear = new Map<number, typeof graph.nodes>();
@@ -151,7 +167,13 @@ export default function RoadmapPage() {
       byYear.get(yr)!.push(n);
     }
 
-    const result: Node<RoadmapCourseNodeData>[] = [];
+    const result: Node[] = [];
+    const headerMeta: Record<number, { label: string; colorClass: string }> = {
+      2: { label: 'Year 2 — Foundation', colorClass: 'text-violet-700 border-violet-200' },
+      3: { label: 'Year 3 — Core', colorClass: 'text-blue-700 border-blue-200' },
+      4: { label: 'Year 4 — Advanced', colorClass: 'text-emerald-700 border-emerald-200' },
+    };
+
     for (const [yr, yearNodes] of [...byYear.entries()].sort(([a], [b]) => a - b)) {
       const sorted = [...yearNodes].sort((a, b) => {
         const oa = PREFERRED_ORDER[a.slug] ?? 99;
@@ -161,7 +183,19 @@ export default function RoadmapPage() {
       });
 
       const baseX = YEAR_COLUMN_X[yr] ?? (yr - 2) * 370 + 40;
-      const offsetY = yr === 2 ? 120 : 28;
+      const offsetY = yr === 2 ? 120 : 68;
+
+      if (headerMeta[yr]) {
+        result.push({
+          id: `__header_year_${yr}`,
+          type: 'columnHeader',
+          position: { x: baseX, y: 12 },
+          data: headerMeta[yr],
+          draggable: false,
+          selectable: false,
+          focusable: false,
+        });
+      }
 
       sorted.forEach((courseNode, idx) => {
         const matchesYear = yearFilter === undefined || courseNode.academicYear === yearFilter;
@@ -184,7 +218,7 @@ export default function RoadmapPage() {
             isSelected,
             isHighlighted,
             isDimmed,
-          },
+          } satisfies RoadmapCourseNodeData,
           draggable: false,
           selectable: true,
         });
@@ -388,25 +422,19 @@ export default function RoadmapPage() {
         <div className={cn(selectedCourse ? 'lg:col-span-3' : 'lg:col-span-4')}>
           {viewMode === 'map' ? (
             <div className="overflow-hidden rounded-xl border border-border bg-slate-50/70">
-              {/* Column headers */}
-              <div className="grid grid-cols-3 border-b border-border bg-card px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                <span className="text-violet-700">Year 2 — Foundation</span>
-                <span className="text-blue-700">Year 3 — Core</span>
-                <span className="text-emerald-700">Year 4 — Advanced</span>
-              </div>
-
-              <div className="h-[620px] w-full sm:h-[680px]">
+              <div className="h-[680px] w-full sm:h-[760px]">
                 <ReactFlow
                   nodes={nodes}
                   edges={edges}
                   nodeTypes={NODE_TYPES}
-                  onNodeClick={(_, node) =>
-                    selectCourse(selectedSlug === node.id ? null : node.id)
-                  }
+                  onNodeClick={(_, node) => {
+                    if (node.type === 'columnHeader') return;
+                    selectCourse(selectedSlug === node.id ? null : node.id);
+                  }}
                   onPaneClick={() => selectCourse(null)}
                   fitView
-                  fitViewOptions={{ padding: 0.14 }}
-                  minZoom={0.35}
+                  fitViewOptions={{ padding: 0.08 }}
+                  minZoom={0.25}
                   maxZoom={1.6}
                   proOptions={{ hideAttribution: true }}
                 >
@@ -416,6 +444,7 @@ export default function RoadmapPage() {
                     pannable
                     zoomable
                     nodeColor={(n) => {
+                      if (n.type === 'columnHeader') return 'transparent';
                       const d = n.data as RoadmapCourseNodeData;
                       if (d.category === 'foundation') return '#8b5cf6';
                       if (d.category === 'core') return '#3b82f6';

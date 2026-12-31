@@ -1,12 +1,12 @@
 /**
  * DSATopicPage — Individual DSA Topic Detail
  *
- * Shows why the topic matters, interview relevance, typical problems,
- * prerequisite topics, linked university courses, resources, and working
- * localStorage progress tracking.
+ * Loads topic data via dsaService.getDSATopic(slug) (API or static mode),
+ * displays recommended learning resources, typical problems, prerequisites,
+ * linked university courses, and tracks both problems attempted and solved.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -25,12 +25,14 @@ import {
 } from 'lucide-react';
 import { PageContainer, PageError, PageLoader } from '@/components/common';
 import { Button, Separator } from '@/components/ui';
-import { getDSATopicBySlug, getDSATopicsOrdered } from '@/data/dsaTopics';
-import { getDSAProgress, resetDSAProgress, updateDSAProgress } from '@/services/progressService';
 import { useAuth } from '@/context/AuthContext';
+import { useDSA } from '@/hooks/useDSA';
+import { getDSATopic } from '@/services/dsaService';
+import { getDSAProgress, resetDSAProgress, updateDSAProgress } from '@/services/progressService';
 import { cn } from '@/utils/cn';
 import { DIFFICULTY_COLORS, formatDifficulty } from '@/utils/formatters';
 import { PROGRESS_COLORS, PROGRESS_LABELS, nextProgressStatus } from '@/utils/progressUtils';
+import type { DSATopic } from '@/types/dsa.types';
 import type { ProgressStatus, UserDSAProgress } from '@/types/progress.types';
 
 const STATUS_ICON: Record<ProgressStatus, React.ElementType> = {
@@ -51,35 +53,45 @@ const NEXT_LABEL: Record<ProgressStatus, string> = {
 
 export default function DSATopicPage() {
   const { slug } = useParams<{ slug: string }>();
-  const allTopics = useMemo(() => getDSATopicsOrdered(), []);
-  const topic = slug ? getDSATopicBySlug(slug) : undefined;
+  const { topics: allTopics } = useDSA();
+  const { isAuthenticated, isStaticMode, loading: authLoading } = useAuth();
+  const canPersist = isStaticMode || isAuthenticated;
 
+  const [topic, setTopic] = useState<DSATopic | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [progress, setProgress] = useState<UserDSAProgress | null>(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
-  const { isAuthenticated, isStaticMode } = useAuth();
-  const canPersist = isStaticMode || isAuthenticated;
 
   useEffect(() => {
-    if (!slug || !canPersist) {
-      setProgress(null);
+    if (!slug) {
+      setNotFound(true);
       setLoading(false);
       return;
     }
+
     let cancelled = false;
     setLoading(true);
-    getDSAProgress()
-      .then((all) => {
-        if (!cancelled) {
-          setProgress(all.find((p) => p.dsaTopicSlug === slug) ?? null);
+    setNotFound(false);
+
+    Promise.all([
+      getDSATopic(slug).catch(() => undefined),
+      canPersist ? getDSAProgress().catch(() => []) : Promise.resolve([]),
+    ])
+      .then(([topicData, allProgress]) => {
+        if (cancelled) return;
+        if (!topicData) {
+          setTopic(null);
+          setNotFound(true);
+        } else {
+          setTopic(topicData);
+          setProgress(allProgress.find((p) => p.dsaTopicSlug === slug) ?? null);
         }
-      })
-      .catch(() => {
-        if (!cancelled) setProgress(null);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+
     return () => {
       cancelled = true;
     };
@@ -134,9 +146,26 @@ export default function DSATopicPage() {
     [progress, applyUpdate],
   );
 
+  const adjustAttempted = useCallback(
+    (delta: number) => {
+      const currentSolved = progress?.problemsSolved ?? 0;
+      const currentAttempted = progress?.problemsAttempted ?? 0;
+      const nextAttempted = Math.max(currentSolved, currentAttempted + delta);
+      void applyUpdate({
+        problemsAttempted: nextAttempted,
+        problemsSolved: currentSolved,
+        status:
+          delta > 0 && (!progress || progress.status === 'not_started')
+            ? 'started'
+            : progress?.status,
+      });
+    },
+    [progress, applyUpdate],
+  );
+
   if (loading) return <PageLoader message="Loading DSA topic…" />;
 
-  if (!topic) {
+  if (notFound || !topic) {
     return (
       <PageContainer
         title="DSA Topic Not Found"
@@ -185,7 +214,7 @@ export default function DSATopicPage() {
             <div className="flex-1 min-w-0">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <span className="inline-flex rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
-                  Step {topic.displayOrder} of {allTopics.length}
+                  Step {topic.displayOrder} of {allTopics.length || 10}
                 </span>
                 {topic.difficulty && (
                   <span
@@ -225,11 +254,44 @@ export default function DSATopicPage() {
                 </span>
               </div>
 
-              {canPersist ? (
+              {authLoading ? (
+                <div className="h-16 w-full animate-pulse rounded-md bg-muted" aria-label="Checking session…" />
+              ) : canPersist ? (
                 <>
+                  {/* Problems attempted counter */}
+                  <div className="flex items-center justify-between rounded-md bg-muted/50 px-3 py-2">
+                    <span className="text-xs text-muted-foreground">Attempted</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => adjustAttempted(-1)}
+                        disabled={
+                          updating ||
+                          (progress?.problemsAttempted ?? 0) <= (progress?.problemsSolved ?? 0)
+                        }
+                        className="flex h-6 w-6 items-center justify-center rounded border border-border bg-background text-foreground hover:bg-muted disabled:opacity-40"
+                        aria-label="Decrease problems attempted"
+                      >
+                        <Minus className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                      <span className="min-w-[1.5rem] text-center text-sm font-bold text-foreground">
+                        {progress?.problemsAttempted ?? 0}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => adjustAttempted(1)}
+                        disabled={updating}
+                        className="flex h-6 w-6 items-center justify-center rounded border border-border bg-background text-foreground hover:bg-muted disabled:opacity-40"
+                        aria-label="Increase problems attempted"
+                      >
+                        <Plus className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+
                   {/* Problems solved counter */}
                   <div className="flex items-center justify-between rounded-md bg-muted/50 px-3 py-2">
-                    <span className="text-xs text-muted-foreground">Problems solved</span>
+                    <span className="text-xs text-muted-foreground">Solved</span>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -284,7 +346,7 @@ export default function DSATopicPage() {
                     </Link>
                   </Button>
                   <p className="text-center text-[11px] text-muted-foreground">
-                    Track problems solved across sessions
+                    Track problems attempted and solved across sessions
                   </p>
                 </div>
               )}
@@ -296,7 +358,6 @@ export default function DSATopicPage() {
       {/* Main grid */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
-          {/* Why it matters */}
           {topic.whyItMatters && (
             <section className="rounded-xl border border-brand-200 bg-brand-50/50 p-6" aria-labelledby="dsa-why-heading">
               <div className="mb-3 flex items-center gap-2.5">
@@ -311,7 +372,6 @@ export default function DSATopicPage() {
             </section>
           )}
 
-          {/* Interview relevance */}
           {topic.interviewRelevance && (
             <section aria-labelledby="dsa-interview-heading">
               <div className="mb-2 flex items-center gap-2">
@@ -328,7 +388,6 @@ export default function DSATopicPage() {
 
           <Separator />
 
-          {/* Typical problems */}
           <section aria-labelledby="dsa-problems-heading">
             <h2 id="dsa-problems-heading" className="mb-3 text-lg font-bold text-foreground">
               Typical practice problems
@@ -354,7 +413,6 @@ export default function DSATopicPage() {
             </ol>
           </section>
 
-          {/* Resources */}
           {topic.resources && topic.resources.length > 0 && (
             <>
               <Separator />
@@ -398,7 +456,6 @@ export default function DSATopicPage() {
 
         {/* Sidebar */}
         <div className="space-y-6">
-          {/* Prerequisites */}
           <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="dsa-prereqs-heading">
             <h2 id="dsa-prereqs-heading" className="mb-3 text-base font-bold text-foreground">
               Prerequisite topics
@@ -424,7 +481,6 @@ export default function DSATopicPage() {
             )}
           </section>
 
-          {/* Related university courses */}
           {topic.relatedCourses && topic.relatedCourses.length > 0 && (
             <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="dsa-courses-heading">
               <div className="mb-3 flex items-center gap-2">
@@ -451,7 +507,6 @@ export default function DSATopicPage() {
         </div>
       </div>
 
-      {/* Previous / Next topic navigation */}
       <Separator />
       <nav
         className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"

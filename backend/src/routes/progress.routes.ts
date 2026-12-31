@@ -21,6 +21,7 @@ router.delete('/courses/:slug', ProgressController.resetCourseProgress);
 
 router.get('/skills', ProgressController.getSkillProgress);
 router.patch('/skills/:slug', validate(updateSkillProgressSchema), ProgressController.updateSkillProgress);
+router.delete('/skills/:slug', ProgressController.resetSkillProgress);
 
 router.get('/dsa', ProgressController.getDSAProgress);
 router.patch('/dsa/:slug', validate(updateDSAProgressSchema), ProgressController.updateDSAProgress);

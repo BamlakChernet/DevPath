@@ -72,7 +72,7 @@ export default function RegisterPage() {
             Create your account
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Save your Software Engineering course and DSA progress in PostgreSQL.
+            Save your Software Engineering courses, skills, and DSA progress across sessions.
           </p>
         </div>
 

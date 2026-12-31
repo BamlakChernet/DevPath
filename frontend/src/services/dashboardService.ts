@@ -4,6 +4,7 @@ import type {
   ProgressSummary,
   UserCourseProgress,
   UserDSAProgress,
+  UserSkillProgress,
 } from '../types/progress.types';
 import { apiClient, USE_STATIC_DATA } from './api';
 
@@ -19,6 +20,7 @@ export interface DashboardResponse {
   summary: ProgressSummary;
   courseProgress: UserCourseProgress[];
   dsaProgress: UserDSAProgress[];
+  skillProgress?: UserSkillProgress[];
   needsReviewCount: number;
   totalProblemsSolved: number;
   yearBreakdown: DashboardYearBreakdown[];

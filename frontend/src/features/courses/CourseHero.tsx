@@ -46,7 +46,7 @@ const NEXT_ACTION_LABEL: Record<string, string> = {
 };
 
 export function CourseHero({ course, progress, updating, onCycleProgress, onSetStatus }: CourseHeroProps) {
-  const { isAuthenticated, isStaticMode } = useAuth();
+  const { isAuthenticated, isStaticMode, loading: authLoading } = useAuth();
   const canTrack = isStaticMode || isAuthenticated;
   const status = progress?.status ?? 'not_started';
   const percentage = progress?.progressPercentage ?? statusToPercentage(status);
@@ -155,7 +155,9 @@ export function CourseHero({ course, progress, updating, onCycleProgress, onSetS
                 />
               </div>
 
-              {canTrack ? (
+              {authLoading ? (
+                <div className="h-9 w-full animate-pulse rounded-md bg-muted" aria-label="Checking session…" />
+              ) : canTrack ? (
                 <>
                   <Button
                     onClick={onCycleProgress}

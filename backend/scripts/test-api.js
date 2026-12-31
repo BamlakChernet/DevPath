@@ -122,20 +122,52 @@ async function run() {
       assert.ok(json.data.relationships.length >= 6);
     });
 
-    await test('GET /api/v1/careers returns 8 careers & backend-engineer includes courses', async () => {
+    await test('GET /api/v1/courses?year=abc returns 400 validation error', async () => {
+      const { status, json } = await req('GET', '/api/v1/courses?year=abc');
+      assert.strictEqual(status, 400);
+      assert.strictEqual(json.error.code, 'VALIDATION_ERROR');
+    });
+
+    await test('GET /api/v1/careers returns 8 careers & backend-engineer includes courses + requiredSkills', async () => {
       const list = await req('GET', '/api/v1/careers');
       assert.strictEqual(list.status, 200);
       assert.strictEqual(list.json.data.length, 8);
       const detail = await req('GET', '/api/v1/careers/backend-engineer');
       assert.strictEqual(detail.status, 200);
       assert.ok(detail.json.data.recommendedCourses.length > 0);
+      assert.ok(detail.json.data.requiredSkills.length > 0);
     });
 
-    await test('GET /api/v1/dsa/topics returns 10 ordered topics', async () => {
+    await test('GET /api/v1/skills & ?career= filter work', async () => {
+      const all = await req('GET', '/api/v1/skills');
+      assert.strictEqual(all.status, 200);
+      assert.strictEqual(all.json.data.length, 20);
+      const be = await req('GET', '/api/v1/skills?career=backend-engineer');
+      assert.strictEqual(be.status, 200);
+      assert.ok(be.json.data.some((s) => s.slug === 'sql'));
+    });
+
+    await test('GET /api/v1/roadmap?career=backend-engineer filters real courses', async () => {
+      const { status, json } = await req('GET', '/api/v1/roadmap?career=backend-engineer');
+      assert.strictEqual(status, 200);
+      assert.ok(json.data.phases.length > 0);
+      assert.strictEqual(json.data.totalEstimatedWeeks, 0);
+    });
+
+    await test('POST /api/v1/ai/roadmap rejects unauthenticated request (401)', async () => {
+      const { status } = await req('POST', '/api/v1/ai/roadmap', { body: {} });
+      assert.strictEqual(status, 401);
+    });
+
+    await test('GET /api/v1/dsa/topics returns 10 ordered topics & synced resources/courses', async () => {
       const { status, json } = await req('GET', '/api/v1/dsa/topics');
       assert.strictEqual(status, 200);
       assert.strictEqual(json.data.length, 10);
       assert.strictEqual(json.data[0].slug, 'arrays');
+      const strings = await req('GET', '/api/v1/dsa/topics/strings');
+      assert.strictEqual(strings.status, 200);
+      assert.ok(strings.json.data.resources.length > 0);
+      assert.ok(strings.json.data.relatedCourses.length > 0);
     });
 
     await test('Protected endpoints reject unauthenticated requests (401)', async () => {
@@ -273,6 +305,47 @@ async function run() {
         body: { status: 'started' },
       });
       assert.strictEqual(res.status, 404);
+    });
+
+    await test('POST /api/v1/ai/roadmap validates empty body (400) and returns 501 for valid payload', async () => {
+      const bad = await req('POST', '/api/v1/ai/roadmap', { token: tokenA, body: {} });
+      assert.strictEqual(bad.status, 400);
+      const valid = await req('POST', '/api/v1/ai/roadmap', {
+        token: tokenA,
+        body: {
+          currentLevel: 'beginner',
+          completedCourses: [],
+          currentSkills: [],
+          careerGoal: 'backend-engineer',
+          availableHoursPerWeek: 10,
+        },
+      });
+      assert.strictEqual(valid.status, 501);
+      assert.strictEqual(valid.json.error.code, 'NOT_IMPLEMENTED');
+    });
+
+    await test('Skill progress PATCH, dashboard stats, and DELETE reset work', async () => {
+      const patch = await req('PATCH', '/api/v1/progress/skills/sql', {
+        token: tokenA,
+        body: { status: 'completed' },
+      });
+      assert.strictEqual(patch.status, 200);
+      assert.strictEqual(patch.json.data.progressPercentage, 100);
+
+      const dash = await req('GET', '/api/v1/dashboard', { token: tokenA });
+      assert.strictEqual(dash.status, 200);
+      assert.strictEqual(dash.json.data.summary.skills.acquired, 1);
+      assert.strictEqual(dash.json.data.summary.skills.percentage, 5);
+      // Verify unified formula: round((course% + skill% + dsa%) / 3)
+      const s = dash.json.data.summary;
+      assert.strictEqual(
+        s.overall,
+        Math.round((s.courses.percentage + s.skills.percentage + s.dsa.percentage) / 3),
+      );
+
+      const del = await req('DELETE', '/api/v1/progress/skills/sql', { token: tokenA });
+      assert.strictEqual(del.status, 200);
+      assert.strictEqual(del.json.data.reset, true);
     });
 
     await test('DSA progress and problems solved persist', async () => {

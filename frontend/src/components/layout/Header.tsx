@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, BookOpen, Map, Briefcase, Code2, LayoutDashboard, User } from 'lucide-react';
+import { Menu, X, BookOpen, Map, Briefcase, Code2, LayoutDashboard, Layers, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/utils/cn';
@@ -15,6 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Courses',   href: '/courses',   icon: BookOpen },
   { label: 'Roadmap',   href: '/roadmap',   icon: Map },
   { label: 'Careers',   href: '/careers',   icon: Briefcase },
+  { label: 'Skills',    href: '/skills',    icon: Layers },
   { label: 'DSA',       href: '/dsa',       icon: Code2 },
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
 ];
@@ -153,7 +154,9 @@ export function Header() {
                 )
               )}
               <Button asChild className="w-full" size="sm" onClick={handleNavClick}>
-                <Link to="/onboarding">Get Started</Link>
+                <Link to={isAuthenticated ? '/dashboard' : '/onboarding'}>
+                  {isAuthenticated ? 'Dashboard' : 'Get Started'}
+                </Link>
               </Button>
             </div>
           </nav>

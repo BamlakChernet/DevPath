@@ -1,8 +1,10 @@
 import { NotFoundError } from '../middleware/error.middleware';
-import type { Career, CareerSummary, Course } from '../types/shared.types';
+import type { Career, CareerSummary, Course, Skill } from '../types/shared.types';
 import { STATIC_CAREERS } from '../data/static-careers';
 import { STATIC_COURSES } from '../data/static-courses';
+import { STATIC_SKILLS } from '../data/static-skills';
 import { getCourseSlugsForCareer } from '../data/course-career-map';
+import { getSkillSlugsForCareer } from '../data/career-skills-map';
 
 export async function getCareers(): Promise<CareerSummary[]> {
   return STATIC_CAREERS.map(toSummary);
@@ -31,8 +33,17 @@ export async function getCareer(slug: string): Promise<Career> {
       relevance: course.category === 'foundation' || course.category === 'core' ? 'core' : 'useful',
     }));
 
+  const requiredSkills = getSkillSlugsForCareer(slug)
+    .map((ref) => {
+      const skill = STATIC_SKILLS.find((s) => s.slug === ref.skillSlug);
+      if (!skill) return null;
+      return { skill: skill as Skill, importance: ref.importance };
+    })
+    .filter((entry): entry is { skill: Skill; importance: typeof entry extends null ? never : NonNullable<typeof entry>['importance'] } => entry !== null);
+
   return {
     ...career,
+    requiredSkills,
     recommendedCourses,
   };
 }

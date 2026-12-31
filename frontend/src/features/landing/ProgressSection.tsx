@@ -162,7 +162,7 @@ export function ProgressSection() {
                 </Link>
               </Button>
               <span className="text-xs text-muted-foreground">
-                Preview shown — your dashboard reflects real progress saved in your browser.
+                Preview shown — your dashboard tracks your real courses, skills, and DSA progress.
               </span>
             </div>
           </div>

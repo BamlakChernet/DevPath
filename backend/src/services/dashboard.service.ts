@@ -5,7 +5,7 @@
 
 import { STATIC_COURSES, STATIC_COURSE_EDGES } from '../data/static-courses';
 import { STATIC_DSA_TOPICS } from '../data/static-dsa';
-import { getCourseProgressByUser, getDSAProgressByUser } from '../models/progress.model';
+import { getCourseProgressByUser, getDSAProgressByUser, getSkillProgressByUser } from '../models/progress.model';
 import { getProgressSummary } from './progress.service';
 import type {
   Course,
@@ -35,10 +35,11 @@ function getPrerequisitesForCourse(slug: string): string[] {
 }
 
 export async function getDashboardData(userId: string): Promise<DashboardResponse> {
-  const [summary, courseProgress, dsaProgress] = await Promise.all([
+  const [summary, courseProgress, dsaProgress, skillProgress] = await Promise.all([
     getProgressSummary(userId),
     getCourseProgressByUser(userId),
     getDSAProgressByUser(userId),
+    getSkillProgressByUser(userId),
   ]);
 
   const progressBySlug = new Map(courseProgress.map((p) => [p.courseSlug, p]));
@@ -108,6 +109,7 @@ export async function getDashboardData(userId: string): Promise<DashboardRespons
     summary,
     courseProgress,
     dsaProgress,
+    skillProgress,
     needsReviewCount,
     totalProblemsSolved,
     yearBreakdown,

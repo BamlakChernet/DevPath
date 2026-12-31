@@ -17,9 +17,9 @@ import {
   Clock,
   Code2,
   Compass,
+  Layers,
   LogIn,
   Map as MapIcon,
-  PlayCircle,
 } from 'lucide-react';
 import { PageContainer, PageError, PageLoader } from '@/components/common';
 import { Button, Progress } from '@/components/ui';
@@ -111,8 +111,9 @@ export default function DashboardPage() {
   const hasActivity = useMemo(
     () =>
       courseProgress.some((p) => p.status !== 'not_started') ||
-      dsaProgress.some((p) => p.status !== 'not_started' || p.problemsSolved > 0),
-    [courseProgress, dsaProgress],
+      dsaProgress.some((p) => p.status !== 'not_started' || p.problemsSolved > 0) ||
+      summary !== null && summary.skills.acquired > 0,
+    [courseProgress, dsaProgress, summary],
   );
 
   const activeCourses = useMemo(
@@ -223,17 +224,13 @@ export default function DashboardPage() {
 
   if (error || !summary) return <PageError message={error ?? 'Failed to load dashboard.'} />;
 
-  const overallCourseAndDSA = Math.round(
-    (summary.courses.percentage + summary.dsa.percentage) / 2,
-  );
-
   return (
     <PageContainer
       title={user ? `Welcome back, ${user.name.split(' ')[0]}` : 'Your Dashboard'}
       description={
         isStaticMode
-          ? 'Track your real progress across university courses and DSA preparation — saved locally in your browser.'
-          : 'Your real progress across university courses and DSA preparation — synced to PostgreSQL.'
+          ? 'Track your progress across university courses, skills, and DSA preparation — saved on this device.'
+          : 'Your progress across university courses, skills, and DSA preparation — synced to your account.'
       }
     >
       {/* Getting started banner when no activity yet */}
@@ -271,7 +268,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Top stats grid */}
+      {/* Top stats grid — matches unified overall = avg(courses%, skills%, dsa%) */}
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center justify-between mb-2">
@@ -286,22 +283,28 @@ export default function DashboardPage() {
             </span>
           </p>
           <Progress value={summary.courses.percentage} aria-label="Course completion percentage" className="mt-3 h-2" />
-          <p className="mt-1.5 text-xs text-muted-foreground">{summary.courses.percentage}% complete</p>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            {summary.courses.percentage}% · {summary.courses.inProgress + summary.courses.started} active
+          </p>
         </div>
 
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-medium text-muted-foreground">Active Courses</span>
-            <PlayCircle className="h-4 w-4 text-blue-600" aria-hidden="true" />
+            <span className="text-xs font-medium text-muted-foreground">Skills Progress</span>
+            <Layers className="h-4 w-4 text-violet-600" aria-hidden="true" />
           </div>
           <p className="text-2xl font-bold text-foreground">
-            {summary.courses.inProgress + summary.courses.started}
+            {summary.skills.acquired}
+            <span className="text-sm font-normal text-muted-foreground">
+              {' '}
+              / {summary.skills.total}
+            </span>
           </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            {summary.courses.inProgress} in progress · {summary.courses.started} started
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {summary.courses.notStarted} not started
+          <Progress value={summary.skills.percentage} aria-label="Skill completion percentage" className="mt-3 h-2" />
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            <Link to="/skills" className="hover:text-brand-600 hover:underline">
+              {summary.skills.percentage}% · Open Skills Explorer
+            </Link>
           </p>
         </div>
 
@@ -332,7 +335,7 @@ export default function DashboardPage() {
           </p>
           <Progress value={summary.dsa.percentage} aria-label="DSA completion percentage" className="mt-3 h-2" />
           <p className="mt-1.5 text-xs text-muted-foreground">
-            {totalProblemsSolved} problem{totalProblemsSolved === 1 ? '' : 's'} solved · {overallCourseAndDSA}% journey avg
+            {totalProblemsSolved} problem{totalProblemsSolved === 1 ? '' : 's'} solved · {summary.overall}% overall
           </p>
         </div>
       </div>
@@ -497,6 +500,12 @@ export default function DashboardPage() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="sm" className="w-full justify-start">
+              <Link to="/skills">
+                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                Skills Explorer
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="w-full justify-start">
               <Link to="/dsa">
                 <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
                 DSA &amp; LeetCode Guide
@@ -508,8 +517,8 @@ export default function DashboardPage() {
 
       <p className="mt-8 text-xs text-muted-foreground">
         {isStaticMode
-          ? 'Progress is stored locally in your browser (static demo mode — no account required).'
-          : 'Progress is stored securely in PostgreSQL and synced to your account.'}
+          ? 'Progress is stored locally on this device.'
+          : 'Progress is saved securely to your UNLOST account.'}
       </p>
     </PageContainer>
   );

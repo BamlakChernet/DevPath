@@ -425,9 +425,9 @@ export const REMAINING_COURSES: Course[] = [
     slug: 'systems-analysis-modeling',
     name: 'System Analysis and Modeling',
     shortDescription:
-      'SWEG3109 (Year 3, Sem 1 · 4 credits) — Learn to analyze software problems and model whole systems before moving into implementation.',
+      'Learn to analyze software problems and model whole systems before moving into implementation.',
     description:
-      'A 4-credit Year 3, Semester 1 major course focused on analyzing real-world software problems and modeling how systems are structured and behave before coding. Rather than treating software as isolated files, it helps students think at the system level — connecting earlier foundations in data and formal reasoning with same-semester programming work and later requirements, design, testing, and project management courses.',
+      'A Year 3, Semester 1 major course (SWEG3109) focused on analyzing real-world software problems and modeling how systems are structured and behave before coding. Rather than treating software as isolated files, it helps students think at the system level — connecting earlier foundations in data and formal reasoning with same-semester programming work and later requirements, design, testing, and project management courses.',
     academicYear: 3,
     category: 'core',
     difficulty: 'intermediate',

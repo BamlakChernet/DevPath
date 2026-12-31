@@ -209,6 +209,15 @@ export interface DSATopicSummary {
   displayOrder: number;
 }
 
+export interface Resource {
+  id: string;
+  title: string;
+  type: string;
+  url: string;
+  description?: string;
+  isFree?: boolean;
+}
+
 export interface DSATopic extends DSATopicSummary {
   description?: string;
   whyItMatters?: string;
@@ -216,6 +225,7 @@ export interface DSATopic extends DSATopicSummary {
   typicalProblems: string[];
   prerequisites?: DSATopicSummary[];
   relatedCourses?: CourseSummary[];
+  resources?: Resource[];
 }
 
 export interface DSAGraphNode {
@@ -285,6 +295,7 @@ export interface DashboardResponse {
   summary: ProgressSummary;
   courseProgress: UserCourseProgress[];
   dsaProgress: UserDSAProgress[];
+  skillProgress: UserSkillProgress[];
   needsReviewCount: number;
   totalProblemsSolved: number;
   yearBreakdown: DashboardYearBreakdown[];

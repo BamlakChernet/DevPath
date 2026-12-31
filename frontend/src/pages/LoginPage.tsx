@@ -26,6 +26,10 @@ export default function LoginPage() {
       setError('Please enter your email and password.');
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid email address.');
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -33,7 +37,10 @@ export default function LoginPage() {
       navigate(redirectTo, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
+        const detailMessages = err.details
+          ? Object.values(err.details).filter((v): v is string => typeof v === 'string')
+          : [];
+        setError(detailMessages.length > 0 ? detailMessages.join(' ') : err.message);
       } else if (err instanceof Error) {
         setError(err.message);
       } else {

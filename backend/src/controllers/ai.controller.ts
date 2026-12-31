@@ -1,13 +1,12 @@
 import type { Request, Response, NextFunction } from 'express';
-import * as AIService from '../services/ai.service';
-import type { RoadmapInput } from '../types/shared.types';
+import { AppError } from '../middleware/error.middleware';
 
-export async function generateRoadmap(req: Request, res: Response, next: NextFunction): Promise<void> {
-  try {
-    const input = req.body as RoadmapInput;
-    const result = await AIService.generateRoadmap(input);
-    res.json({ success: true, data: result });
-  } catch (err) {
-    next(err);
-  }
+export async function generateRoadmap(_req: Request, _res: Response, next: NextFunction): Promise<void> {
+  next(
+    new AppError(
+      'NOT_IMPLEMENTED',
+      'Personalized AI roadmap generation is not yet available. Use /api/v1/dashboard for progress-based course recommendations.',
+      501,
+    ),
+  );
 }

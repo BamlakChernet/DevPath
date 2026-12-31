@@ -8,7 +8,10 @@ import { ArrowLeft, Compass } from 'lucide-react';
  */
 export default function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center">
+    <main
+      id="main-content"
+      className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center"
+    >
       {/* Logo */}
       <Link
         to="/"
@@ -49,6 +52,6 @@ export default function NotFoundPage() {
           <Link to="/courses">Explore Courses</Link>
         </Button>
       </div>
-    </div>
+    </main>
   );
 }

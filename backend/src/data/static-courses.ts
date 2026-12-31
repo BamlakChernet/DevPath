@@ -1,7 +1,6 @@
 /**
- * Synced static curriculum seed data for UNLOST backend.
- * Mirrors frontend/src/data/courses.ts (26 courses) and
- * frontend/src/data/courseRelationships.ts (48 typed edges).
+ * Canonical synced mirror of frontend/src/data/courses.ts & courseRelationships.ts.
+ * Run scripts/sync-data.js whenever frontend seed data changes.
  */
 
 /**
@@ -431,9 +430,9 @@ export const REMAINING_COURSES: Course[] = [
     slug: 'systems-analysis-modeling',
     name: 'System Analysis and Modeling',
     shortDescription:
-      'SWEG3109 (Year 3, Sem 1 · 4 credits) — Learn to analyze software problems and model whole systems before moving into implementation.',
+      'Learn to analyze software problems and model whole systems before moving into implementation.',
     description:
-      'A 4-credit Year 3, Semester 1 major course focused on analyzing real-world software problems and modeling how systems are structured and behave before coding. Rather than treating software as isolated files, it helps students think at the system level — connecting earlier foundations in data and formal reasoning with same-semester programming work and later requirements, design, testing, and project management courses.',
+      'A Year 3, Semester 1 major course (SWEG3109) focused on analyzing real-world software problems and modeling how systems are structured and behave before coding. Rather than treating software as isolated files, it helps students think at the system level — connecting earlier foundations in data and formal reasoning with same-semester programming work and later requirements, design, testing, and project management courses.',
     academicYear: 3,
     category: 'core',
     difficulty: 'intermediate',
@@ -648,10 +647,6 @@ export const STATIC_COURSES: Course[] = [
   OPERATING_SYSTEMS,
   ...REMAINING_COURSES,
 ];
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Course relationship graph edges (48 typed edges)
-// ─────────────────────────────────────────────────────────────────────────────
 
 export const STATIC_COURSE_EDGES: CourseEdge[] = [
   // ── Foundation → Core relationships ──────────────────────────────────────

@@ -61,7 +61,9 @@ export const ALL_DSA_TOPICS: DSATopic[] = [
     relatedCourses: [
       { id: 'course-001', slug: 'fundamentals-of-programming', name: 'Fundamentals of Programming', shortDescription: '' },
     ],
-    resources: [],
+    resources: [
+      { id: 'r-002', title: 'NeetCode Roadmap — Arrays & Hashing', type: 'article', url: 'https://neetcode.io/roadmap', description: 'Guided pattern roadmap covering string and character manipulation', isFree: true },
+    ],
   },
   {
     id: 'dsa-003',
@@ -88,7 +90,9 @@ export const ALL_DSA_TOPICS: DSATopic[] = [
     relatedCourses: [
       { id: 'course-003', slug: 'data-structures-algorithms', name: 'Data Structures & Algorithms', shortDescription: '' },
     ],
-    resources: [],
+    resources: [
+      { id: 'r-003', title: 'LeetCode Explore — Hash Table', type: 'course', url: 'https://leetcode.com/explore/learn/card/hash-table/', description: 'Interactive guide to hash sets, hash maps, and lookup optimization', isFree: true },
+    ],
   },
   {
     id: 'dsa-004',
@@ -116,7 +120,9 @@ export const ALL_DSA_TOPICS: DSATopic[] = [
     relatedCourses: [
       { id: 'course-003', slug: 'data-structures-algorithms', name: 'Data Structures & Algorithms', shortDescription: '' },
     ],
-    resources: [],
+    resources: [
+      { id: 'r-004', title: 'NeetCode Practice — Two Pointers', type: 'article', url: 'https://neetcode.io/practice', description: 'Curated two-pointer problems ordered from Easy to Hard', isFree: true },
+    ],
   },
   {
     id: 'dsa-005',
@@ -145,7 +151,9 @@ export const ALL_DSA_TOPICS: DSATopic[] = [
     relatedCourses: [
       { id: 'course-003', slug: 'data-structures-algorithms', name: 'Data Structures & Algorithms', shortDescription: '' },
     ],
-    resources: [],
+    resources: [
+      { id: 'r-005', title: 'GeeksforGeeks — Window Sliding Technique', type: 'article', url: 'https://www.geeksforgeeks.org/window-sliding-technique/', description: 'Clear walkthrough of fixed and variable-size sliding window patterns', isFree: true },
+    ],
   },
   {
     id: 'dsa-006',
@@ -173,7 +181,9 @@ export const ALL_DSA_TOPICS: DSATopic[] = [
     relatedCourses: [
       { id: 'course-003', slug: 'data-structures-algorithms', name: 'Data Structures & Algorithms', shortDescription: '' },
     ],
-    resources: [],
+    resources: [
+      { id: 'r-006', title: 'LeetCode Explore — Linked List', type: 'course', url: 'https://leetcode.com/explore/learn/card/linked-list/', description: 'Step-by-step introduction to singly/doubly linked lists and two-pointer patterns', isFree: true },
+    ],
   },
   {
     id: 'dsa-007',
@@ -202,7 +212,9 @@ export const ALL_DSA_TOPICS: DSATopic[] = [
       { id: 'course-003', slug: 'data-structures-algorithms', name: 'Data Structures & Algorithms', shortDescription: '' },
       { id: 'course-005', slug: 'operating-systems', name: 'Operating Systems', shortDescription: '' },
     ],
-    resources: [],
+    resources: [
+      { id: 'r-007', title: 'LeetCode Explore — Queue & Stack', type: 'course', url: 'https://leetcode.com/explore/learn/card/queue-stack/', description: 'Covers LIFO/FIFO concepts, BFS with queues, and DFS with stacks', isFree: true },
+    ],
   },
   {
     id: 'dsa-008',
@@ -232,7 +244,9 @@ export const ALL_DSA_TOPICS: DSATopic[] = [
       { id: 'course-003', slug: 'data-structures-algorithms', name: 'Data Structures & Algorithms', shortDescription: '' },
       { id: 'course-004', slug: 'database', name: 'Database', shortDescription: '' },
     ],
-    resources: [],
+    resources: [
+      { id: 'r-008', title: 'LeetCode Explore — Binary Tree', type: 'course', url: 'https://leetcode.com/explore/learn/card/data-structure-tree/', description: 'Tree traversals (preorder, inorder, postorder, BFS) and recursion patterns', isFree: true },
+    ],
   },
   {
     id: 'dsa-009',
@@ -261,7 +275,9 @@ export const ALL_DSA_TOPICS: DSATopic[] = [
       { id: 'course-003', slug: 'data-structures-algorithms', name: 'Data Structures & Algorithms', shortDescription: '' },
       { id: 'course-009', slug: 'discrete-mathematics', name: 'Discrete Mathematics', shortDescription: '' },
     ],
-    resources: [],
+    resources: [
+      { id: 'r-009', title: 'CP-Algorithms — Graph Algorithms', type: 'article', url: 'https://cp-algorithms.com/graph/breadth-first-search.html', description: 'In-depth explanations of BFS, DFS, shortest paths, and topological sorting', isFree: true },
+    ],
   },
   {
     id: 'dsa-010',
@@ -291,7 +307,9 @@ export const ALL_DSA_TOPICS: DSATopic[] = [
       { id: 'course-003', slug: 'data-structures-algorithms', name: 'Data Structures & Algorithms', shortDescription: '' },
       { id: 'course-009', slug: 'discrete-mathematics', name: 'Discrete Mathematics', shortDescription: '' },
     ],
-    resources: [],
+    resources: [
+      { id: 'r-010', title: 'CP-Algorithms — Dynamic Programming', type: 'article', url: 'https://cp-algorithms.com/dynamic_programming/intro-to-dp.html', description: 'Foundations of memoization, tabulation, and overlapping subproblems', isFree: true },
+    ],
   },
 ];
 

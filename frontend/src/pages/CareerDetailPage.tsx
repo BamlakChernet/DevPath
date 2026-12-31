@@ -1,11 +1,11 @@
 /**
  * CareerDetailPage — Individual SE Career Path
  *
- * Uses existing ALL_CAREERS data + bidirectional COURSE_CAREER_MAP links
- * to connect roles back to university courses and DSA preparation.
+ * Uses careersService.getCareer(slug) (backend API or static mode) and shows
+ * required skills, connected courses, technologies, and interview topics.
  */
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -24,17 +24,20 @@ import {
   Target,
   Wrench,
 } from 'lucide-react';
-import { PageContainer, PageError } from '@/components/common';
+import { PageContainer, PageError, PageLoader } from '@/components/common';
 import { Button, Separator } from '@/components/ui';
-import { ALL_CAREERS, getCareerBySlug } from '@/data/careers';
+import { ALL_CAREERS } from '@/data/careers';
 import { getCourseBySlug } from '@/data/courses';
 import { getCourseSlugsForCareer } from '@/data/courseCareerMap';
+import { getSkillSlugsForCareer, type CareerSkillImportance } from '@/data/careerSkillsMap';
+import { getSkillBySlug } from '@/data/skills';
 import { useCourseProgressList } from '@/hooks/useProgress';
+import { getCareer } from '@/services/careersService';
 import { cn } from '@/utils/cn';
 import { CATEGORY_COLORS, formatCategory, formatDemandLevel, formatYear } from '@/utils/formatters';
 import { PROGRESS_COLORS, PROGRESS_LABELS } from '@/utils/progressUtils';
+import type { Career, DemandLevel } from '@/types/career.types';
 import type { Course } from '@/types/course.types';
-import type { DemandLevel } from '@/types/career.types';
 
 const CAREER_ICONS: Record<string, LucideIcon> = {
   code: Code2,
@@ -53,27 +56,92 @@ const DEMAND_BADGE_STYLES: Record<DemandLevel, string> = {
   low: 'bg-slate-50 text-slate-600 border-slate-200',
 };
 
+const IMPORTANCE_STYLES: Record<CareerSkillImportance, string> = {
+  essential: 'bg-brand-50 text-brand-700 border-brand-200',
+  important: 'bg-blue-50 text-blue-700 border-blue-200',
+  'nice-to-have': 'bg-slate-50 text-slate-600 border-slate-200',
+};
+
+const IMPORTANCE_LABELS: Record<CareerSkillImportance, string> = {
+  essential: 'Essential',
+  important: 'Important',
+  'nice-to-have': 'Nice to have',
+};
+
 export default function CareerDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { progress: courseProgress } = useCourseProgressList();
 
-  const career = slug ? getCareerBySlug(slug) : undefined;
+  const [career, setCareer] = useState<Career | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    if (!slug) {
+      setNotFound(true);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setNotFound(false);
+
+    getCareer(slug)
+      .then((data) => {
+        if (cancelled) return;
+        if (!data) {
+          setCareer(null);
+          setNotFound(true);
+        } else {
+          setCareer(data);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCareer(null);
+          setNotFound(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
 
   const progressBySlug = useMemo(
     () => new Map(courseProgress.map((p) => [p.courseSlug, p.status])),
     [courseProgress],
   );
 
+  const requiredSkills = useMemo(() => {
+    if (!career) return [];
+    if (career.requiredSkills && career.requiredSkills.length > 0) {
+      return career.requiredSkills;
+    }
+    return getSkillSlugsForCareer(career.slug)
+      .map((ref) => {
+        const skill = getSkillBySlug(ref.skillSlug);
+        return skill ? { skill, importance: ref.importance } : null;
+      })
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  }, [career]);
+
   const relatedCourses = useMemo(() => {
     if (!career) return [];
+    if (career.recommendedCourses && career.recommendedCourses.length > 0) {
+      return career.recommendedCourses.map((rc) => rc.course);
+    }
     return getCourseSlugsForCareer(career.slug)
       .map((s) => getCourseBySlug(s))
-      .filter((c): c is Course => !!c)
+      .filter((c): c is Course => Boolean(c))
       .sort((a, b) => (a.academicYear ?? 99) - (b.academicYear ?? 99));
   }, [career]);
 
   const coursesByYear = useMemo(() => {
-    const map = new Map<number, Course[]>();
+    const map = new Map<number, typeof relatedCourses>();
     for (const c of relatedCourses) {
       const yr = c.academicYear ?? 0;
       if (!map.has(yr)) map.set(yr, []);
@@ -82,7 +150,9 @@ export default function CareerDetailPage() {
     return [...map.entries()].sort(([a], [b]) => a - b);
   }, [relatedCourses]);
 
-  if (!career) {
+  if (loading) return <PageLoader message="Loading career path…" />;
+
+  if (notFound || !career) {
     return (
       <PageContainer
         title="Career Not Found"
@@ -145,7 +215,7 @@ export default function CareerDetailPage() {
                   </span>
                 )}
                 <span className="inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                  {relatedCourses.length} connected course{relatedCourses.length === 1 ? '' : 's'}
+                  {requiredSkills.length} key skills · {relatedCourses.length} connected course{relatedCourses.length === 1 ? '' : 's'}
                 </span>
               </div>
 
@@ -165,8 +235,58 @@ export default function CareerDetailPage() {
 
       {/* Main layout */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        {/* Left column — University courses that build this path */}
         <div className="space-y-8 lg:col-span-2">
+          {/* Required skills */}
+          {requiredSkills.length > 0 && (
+            <section aria-labelledby="career-skills-heading">
+              <div className="mb-4 flex items-center justify-between gap-4">
+                <div>
+                  <h2 id="career-skills-heading" className="text-xl font-bold tracking-tight text-foreground">
+                    Key skills for this role
+                  </h2>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    Track your progress on each skill in the Skills Explorer
+                  </p>
+                </div>
+                <Link
+                  to="/skills"
+                  className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-700"
+                >
+                  Open Skills Explorer
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="list">
+                {requiredSkills.map(({ skill, importance }) => (
+                  <li key={skill.slug}>
+                    <Link
+                      to="/skills"
+                      className="flex h-full flex-col rounded-xl border border-border bg-card p-4 hover:border-brand-300 transition-colors"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="text-sm font-semibold text-foreground">{skill.name}</span>
+                        <span
+                          className={cn(
+                            'rounded-full border px-2 py-0.5 text-[10px] font-medium flex-shrink-0',
+                            IMPORTANCE_STYLES[importance],
+                          )}
+                        >
+                          {IMPORTANCE_LABELS[importance]}
+                        </span>
+                      </div>
+                      {skill.description && (
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          {skill.description}
+                        </p>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* University courses */}
           <section aria-labelledby="career-courses-heading">
             <div className="mb-4 flex items-center justify-between gap-4">
               <div>
@@ -177,7 +297,7 @@ export default function CareerDetailPage() {
                   Courses that support this path
                 </h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  University courses mapped to {career.name} in the UNLOST curriculum
+                  University courses mapped to {career.name} as general educational guidance
                 </p>
               </div>
               <Link
@@ -258,15 +378,13 @@ export default function CareerDetailPage() {
             )}
           </section>
 
-          {/* Educational note */}
           <div className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
-            Note: Technologies, interview topics, and course mappings are educational seed content representing general Software Engineering patterns — not company-specific requirements.
+            Note: Skills, technologies, interview topics, and course mappings are general Software Engineering guidance — not official university requirements or employer guarantees.
           </div>
         </div>
 
         {/* Sidebar */}
         <div className="space-y-6">
-          {/* Commonly used technologies */}
           <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="career-tech-heading">
             <div className="mb-3 flex items-center gap-2">
               <Wrench className="h-4 w-4 text-brand-600" aria-hidden="true" />
@@ -286,7 +404,6 @@ export default function CareerDetailPage() {
             </div>
           </section>
 
-          {/* Interview topics */}
           <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="career-interview-heading">
             <div className="mb-3 flex items-center gap-2">
               <Target className="h-4 w-4 text-orange-600" aria-hidden="true" />
@@ -318,25 +435,21 @@ export default function CareerDetailPage() {
             )}
           </section>
 
-          {/* Quick next step */}
           <section className="rounded-xl border border-brand-200 bg-brand-50/60 p-5 space-y-3">
             <h2 className="text-sm font-bold text-foreground">Keep navigating</h2>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Track your progress on related courses to see how prepared you are across this path.
+              Track your courses, skills, and DSA progress together on your dashboard.
             </p>
-            <div className="flex flex-col gap-2">
-              <Button asChild variant="outline" size="sm" className="w-full justify-start">
-                <Link to="/dashboard">
-                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  View your progress dashboard
-                </Link>
-              </Button>
-            </div>
+            <Button asChild variant="outline" size="sm" className="w-full justify-start">
+              <Link to="/dashboard">
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                View your progress dashboard
+              </Link>
+            </Button>
           </section>
         </div>
       </div>
 
-      {/* Other careers */}
       {otherCareers.length > 0 && (
         <>
           <Separator />

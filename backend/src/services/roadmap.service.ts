@@ -1,41 +1,54 @@
 import type { RoadmapResult, RoadmapQueryParams } from '../types/shared.types';
 import { STATIC_COURSES } from '../data/static-courses';
+import { getCourseSlugsForCareer } from '../data/course-career-map';
 
 export async function getRoadmap(params?: RoadmapQueryParams): Promise<RoadmapResult> {
-  // MVP: returns a static phased roadmap.
-  // Future: personalise based on career, year, level, and user progress.
+  let pool = [...STATIC_COURSES];
 
-  const foundationCourses = STATIC_COURSES.filter((c) => c.category === 'foundation');
-  const coreCourses = STATIC_COURSES.filter((c) => c.category === 'core');
-  const advancedCourses = STATIC_COURSES.filter((c) => c.category === 'advanced');
+  if (params?.year !== undefined && !Number.isNaN(params.year)) {
+    pool = pool.filter((c) => c.academicYear === params.year);
+  }
+
+  if (params?.career) {
+    const careerCourses = new Set(getCourseSlugsForCareer(params.career));
+    if (careerCourses.size > 0) {
+      pool = pool.filter((c) => careerCourses.has(c.slug));
+    } else {
+      pool = [];
+    }
+  }
+
+  const foundationCourses = pool.filter((c) => c.category === 'foundation');
+  const coreCourses = pool.filter((c) => c.category === 'core');
+  const advancedCourses = pool.filter((c) => c.category === 'advanced');
 
   const phases = [
     {
       title: 'Foundation',
-      description: 'Core programming and computer science fundamentals',
+      description: 'Core programming and foundational computer science courses',
       courses: foundationCourses.map((c) => ({ id: c.id, slug: c.slug, name: c.name })),
       skills: [],
-      estimatedWeeks: 16,
+      estimatedWeeks: 0,
     },
     {
       title: 'Core',
-      description: 'Essential software engineering knowledge',
+      description: 'Essential software engineering core courses',
       courses: coreCourses.map((c) => ({ id: c.id, slug: c.slug, name: c.name })),
       skills: [],
-      estimatedWeeks: 24,
+      estimatedWeeks: 0,
     },
     {
       title: 'Advanced',
-      description: 'Specialization and professional skills',
+      description: 'Specialization and upper-year software engineering courses',
       courses: advancedCourses.map((c) => ({ id: c.id, slug: c.slug, name: c.name })),
       skills: [],
-      estimatedWeeks: 20,
+      estimatedWeeks: 0,
     },
-  ];
+  ].filter((phase) => phase.courses.length > 0);
 
   return {
     params: params ?? {},
     phases,
-    totalEstimatedWeeks: 60,
+    totalEstimatedWeeks: 0,
   };
 }
