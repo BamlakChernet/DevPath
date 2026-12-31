@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="UNLOST monogram">
+  <!-- Deep navy rounded background -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0f172a" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" fill="none" stroke="#1e293b" stroke-width="1.5" />
+
+  <!-- Subtle teal path trace curving from left base into directional waypoint -->
+  <path
+    d="M19 36 C19 46 25 50 32 50 C39 50 45 46 45 36 L45 21"
+    fill="none"
+    stroke="#14b8a6"
+    stroke-width="2"
+    stroke-linecap="round"
+    opacity="0.35"
+  />
+
+  <!-- Stylized white U monogram -->
+  <path
+    d="M19 18 L19 35 C19 43.284 24.82 48.5 32 48.5 C39.18 48.5 45 43.284 45 35 L45 26"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="7.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Teal directional compass / path node at the top-right exit -->
+  <path
+    d="M41.5 20.5 L45 13.5 L48.5 20.5"
+    fill="none"
+    stroke="#14b8a6"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="45" cy="18.8" r="2.2" fill="#2dd4bf" />
+</svg>

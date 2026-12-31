@@ -1,0 +1,17 @@
+{
+  "name": "UNLOST — Find Your Way Through Software Engineering",
+  "short_name": "UNLOST",
+  "description": "Connect university Software Engineering courses to concepts, skills, career paths, DSA preparation, and personal progress.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
